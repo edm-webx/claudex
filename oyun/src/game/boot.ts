@@ -84,7 +84,7 @@ import { defaultSign } from '../content/sign-fonts';
 import { createSim, openNav, lerpPose, type SimFull } from './headless';
 import { defaultState, SAVE_KEY, SAVE_VERSION, type GameState, type HeroId } from './sim/schema';
 import { createGameSave, createStateSave } from './sim/save';
-import { kayitKurtar } from './sim/kayit-kurtar';
+import { kayitKurtar } from './kayit-kurtar';
 import { installBekci, type BekciHandle } from './sim/bekci';
 import { createGunSonu } from './ui/gun-sonu';
 import { createKulis } from './ui/kulis';
@@ -337,7 +337,7 @@ export async function boot(canvas: HTMLCanvasElement | null): Promise<void> {
     { nav, anchors: zones ? (id => zones.anchors(id)) : undefined, perf: P, log, startPos: sv ? undefined : zStart, now: () => platform.clock.now() },
   );
   // QA 2026-11-27: checksum'u geçerli ama oyunu kuramayan kayıt her açılışta #fail veriyordu. Bozuk kayıt kenara yedeklenir,
-  // sırayla eski slotlar / günlük yedekler denenir (son iyi kayıt); hiçbiri olmazsa yeni oyun (sim/kayit-kurtar.ts)
+  // sırayla eski slotlar / günlük yedekler denenir (son iyi kayıt); hiçbiri olmazsa yeni oyun (kayit-kurtar.ts)
   try { sim = simKur(loaded); } catch (e) {
     log.error('save unusable at boot', e);
     const k = await kayitKurtar(save, loaded, simKur, log);
