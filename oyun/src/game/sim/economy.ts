@@ -77,6 +77,8 @@ export function installEconomy(K: Kernel, addMoneyTo: (pile: MoneyStack[], v: nu
     let siftah = false;
     if (S.siftahDate !== (S.calendar || 'x')) { S.siftahDate = S.calendar || 'x'; siftah = true; mult *= P.SIFTAH_X; }
     let value = sum * mult;
+    // Usta eli (ekonomi2.ts USTA_ELI_X): işçinin dokunmadığı ürün (it.by / it.carrier yok) Sabri'nin elinden çıktı
+    { const usta = items.reduce((t, it) => t + (it.by || it.carrier ? 0 : itemValue(it)), 0); if (usta > 0) { value += usta * mult * (P.USTA_ELI_X - 1); K.stat('ustaEli'); } }
     items.forEach(it => {
       const wid = it.by || it.carrier; if (!wid) return;
       const w = S.workers.find(x => x.id === wid); if (!w) return;

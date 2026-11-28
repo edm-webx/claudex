@@ -268,8 +268,8 @@ function insa(): { g: T.Group; katlar: T.Group[]; kesit: Kesit[]; kapi: T.Object
     // giriş saçağı ve "DEVLET HASTANESİ" yazısı
     b.box(6.0, 0.18, 2.4, '#e9eef2', cx, 3.05, HST.z0 - 1.2); b.box(6.0, 0.08, 0.1, '#d93a3a', cx, 2.94, HST.z0 - 2.4); for (const sx of [-1, 1]) b.cyl(0.08, 0.08, 3.0, '#c9ced6', cx + sx * 2.8, 1.5, HST.z0 - 2.25, { seg: 8 });
     mesh(g, b, undefined, l);
-    g.add(levha('DEVLET HASTANESİ', '#ffffff', '#d93a3a', 5.0, 0.6, cx, 3.55, HST.z0 - 0.02, Math.PI));
-    g.add(levha('+', '#d93a3a', '#ffffff', 0.6, 0.6, cx - 3.0, 3.55, HST.z0 - 0.02, Math.PI)); }
+    g.add(levha('DEVLET HASTANESİ', '#ffffff', '#d93a3a', 5.0, 0.6, cx, 3.55, HST.z0 - 0.045, Math.PI));   // 1. kat cephe şeridiyle eş düzlem olmasın
+    g.add(levha('+', '#d93a3a', '#ffffff', 0.6, 0.6, cx - 3.0, 3.55, HST.z0 - 0.045, Math.PI)); }
 
   for (let k = 0; k < HST.KAT; k++) {
     const kg = new T.Group(); kg.name = 'hstKat' + k; kg.position.y = katY(k); g.add(kg); katlar.push(kg);
@@ -314,7 +314,7 @@ function insa(): { g: T.Group; katlar: T.Group[]; kesit: Kesit[]; kapi: T.Object
     for (const s of bantEsya(k)) bantCiz(kit, s, k);
     if (k === 0) {   // kat rehberi panosu (lobide, batı duvarında)
       const rehber = ['KAT REHBERİ', ...[3, 2, 1, 0].map(q => KAT_KISA_AD(q))];
-      kg.add(levha(rehber, '#1d4f86', '#ffffff', 2.4, 2.0, HST.x0 + 0.13, top + 1.8, 46.6, HP));
+      kg.add(levha(rehber, '#1d4f86', '#ffffff', 2.4, 2.0, HST.x0 + 0.16, top + 1.8, 46.6, HP));   // 0.13'te pencere kasasıyla eş düzlemdi (qa:normal 2026-11-28)
       kg.add(levha('ACİL ←', '#d93a3a', '#ffffff', 1.2, 0.3, KABUL.x1 + 0.9, top + 2.9, LOBI_Z1 - 0.04, Math.PI));
     }
     // galeri korkuluğu (üst katlar), merdiven çevresi

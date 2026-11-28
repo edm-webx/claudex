@@ -5,7 +5,7 @@
  * below zero (survey: no losing, only a slower day).
  * The finished day's numbers go into rt.uiLast.giderSon for the gün sonu card, and one short toast.
  */
-import { GIDER, fmtTL } from '../../content/ekonomi2';
+import { GIDER, faturaOran, fmtTL } from '../../content/ekonomi2';
 import type { Rules } from './state';
 
 export interface GiderModel { kira: number; fatura: number; birimMaliyet: number; satis: number; paid: number; due: number; ertelendi: number }
@@ -18,7 +18,7 @@ export function installGider(r: Rules): { last(): GiderModel | null } {
     const satis = Math.round(t.sales || 0);
     if (satis < GIDER.minSales) return;
     const kira = GIDER.kira[Math.max(0, Math.min(GIDER.kira.length - 1, (S.stage || 1) - 1))] || 0;
-    const fatura = Math.round(satis * GIDER.fatura);
+    const fatura = Math.round(satis * faturaOran(S.stage));
     const due = kira + fatura, cep = Math.min(Math.max(0, S.money), due);
     S.money -= cep;
     // QA ekonomi #4: cep yetmezse kalan mevduattan otomatik ödenir (mulk.ts bankadanOde); ATM'ye yatırmak gideri silmez

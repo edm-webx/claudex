@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import { createSim } from '../../src/game/headless';
 import { emptyContent } from '../../src/content/index';
-import { GIDER } from '../../src/content/ekonomi2';
+import { faturaOran } from '../../src/content/ekonomi2';
 const log = { info() {}, warn() {}, error() {} };
 function mk() {
   const sim: any = createSim({ seed: 7, content: emptyContent() }, { log });
@@ -28,7 +28,7 @@ describe('gün sonu gider + kasa sayımı', () => {
     sim.rules.bus.emit('dayEnd', {});
     const g = sim.rules.rt.uiLast.giderSon;
     expect(g.paid).toBe(g.kira + g.fatura);
-    expect(g.fatura).toBe(Math.round(10000 * GIDER.fatura));
+    expect(g.fatura).toBe(Math.round(10000 * faturaOran(3)));
     expect(S.money).toBe(1e6 - g.paid);
   });
   it('gün sonu kartı açıkken kasa sayımı bekler, kart kapanınca başlar', () => {

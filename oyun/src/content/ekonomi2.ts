@@ -25,6 +25,9 @@ export const TIER_COST_F = [0, 60, 250, 900];
 export const VENUE = { perStage: 0.04, perPlaque: 0.05, perStar: 0.02, siklikMax: 0.08, cap: 1.45 };
 export const STREAK = { step: 0.025, max: 4 };          // Sıcak Tezgah: at most +10 %
 export const SIFTAH_X = 1.5;
+/** 2026-11-28 sahip ("ekonomiyi hedeflere çek", ETKIN_ORAN 1,5-3): Usta eli. Sabri'nin kendi yaptığı ya da taşıdığı ürün (işçi kimliği yok)
+ *  bu kat fazla değer satar; elle oynamak işçiye bırakmaktan belirgin kazançlı olsun. */
+export const USTA_ELI_X = 1.5;
 /**
  * EKO-02: yalnız rastgele küçük bonuslar (bozuk para, kedi, şemsiye, dekor bahşişi) günlük tavana tabidir:
  * tavan = max(BONUS_MIN, BONUS_FRAC x günlük hedef geliri). Günlük hedef geliri = dünkü kazanç ile bugünkü satışın büyüğü,
@@ -40,7 +43,12 @@ export const KAYNAK_AD: Record<Kaynak, string> = {
   gorev: 'Görev ve sipariş', hedef: 'Hedef', basarim: 'Başarım', yildiz: 'Yıldız', tadilat: 'Tadilat', orman: 'Orman', faiz: 'Mevduat faizi', diger: 'Diğer',
 };
 /** Day end costs per kiosk stage (index = stage-1): rent, and utilities as a share of the day's sales. */
-export const GIDER = { kira: [0, 150, 550, 1900, 5600, 9000, 14000, 21000, 30000, 42000], fatura: 0.03, minSales: 1 };
+// 2026-11-28 sahip "ekonomiyi hedeflere çek" (ekonomi-hedef.ts HEDEF_GIDER_ORAN: aşama 3 %10-14, 6 %14-20, 10 %18-24). Eski: kira [0,150,550,1900,
+// 5600,9000,14000,21000,30000,42000] + fatura %3 = satışın %3-5'i, para değer kaybediyordu. Fatura (elektrik, su, tüp) mekân büyüdükçe artar.
+export const GIDER = { kira: [0, 600, 2400, 7600, 22000, 36000, 56000, 84000, 120000, 170000], fatura: 0.03,
+  faturaAsama: [0.03, 0.05, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15], minSales: 1 };
+/** aşamanın fatura oranı (satışın payı) */
+export const faturaOran = (stage: number): number => GIDER.faturaAsama[Math.max(0, Math.min(GIDER.faturaAsama.length - 1, (stage || 1) - 1))] ?? GIDER.fatura;
 /** Offline: hours cap and rate per kepenk level (rate × idle income/min). */
 export const KEPENK2: [number, number][] = [[1, 0.02], [2, 0.03], [3, 0.04], [4, 0.05]];
 /** Tadilat costs (stage 2..5) and crew seconds: rarer, dearer, real change. */
