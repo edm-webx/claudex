@@ -10,6 +10,7 @@ const LIRA = (c: string): string => `<path d="M21 12v21c6.5 0 10.5-3.5 11.5-9" f
 const SIMIT_PATH = 'M3 24a21 21 0 1 0 42 0a21 21 0 1 0-42 0zM16 24a8 8 0 1 0 16 0a8 8 0 1 0-16 0z';
 const SESAME = '<g fill="#fff6e6"><ellipse cx="13" cy="15" rx="1.6" ry="1" transform="rotate(-40 13 15)"/><ellipse cx="24" cy="9" rx="1.6" ry="1"/><ellipse cx="35" cy="14" rx="1.6" ry="1" transform="rotate(40 35 14)"/><ellipse cx="39" cy="27" rx="1.6" ry="1" transform="rotate(80 39 27)"/><ellipse cx="31" cy="37" rx="1.6" ry="1" transform="rotate(-30 31 37)"/><ellipse cx="17" cy="37" rx="1.6" ry="1" transform="rotate(30 17 37)"/><ellipse cx="9" cy="27" rx="1.6" ry="1" transform="rotate(-80 9 27)"/></g>';
 export const ICONS: Record<string, string> = {
+  ferry: svg(`<path d="M3 29h42l-5 10H8z" fill="#fff" ${K}/><rect x="11" y="19" width="26" height="10" rx="2" fill="#fff6e6" ${K}/><rect x="21" y="9" width="6" height="10" fill="#e0533c" ${K2}/><path d="M15 24h3M21 24h3M27 24h3M33 24h1" stroke="#2f7fb3" stroke-width="3" stroke-linecap="round"/><path d="M3 44q5-3 10 0t10 0 10 0 10 0" fill="none" stroke="#5aa9d6" stroke-width="2.6" stroke-linecap="round"/>`),
   coin: svg(`<circle cx="24" cy="24" r="20" fill="#ffd23f" ${K}/><circle cx="24" cy="24" r="14.5" fill="none" stroke="#e8a91c" stroke-width="2.4"/>${LIRA('#8a5a00')}`),
   gold: svg(`<path fill-rule="evenodd" d="${SIMIT_PATH}" fill="#f6bd3a" ${K}/><path d="M10 17a16 16 0 0 1 12-9" fill="none" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/>${SESAME}<path d="M40 4l1.4 3.6L45 9l-3.6 1.4L40 14l-1.4-3.6L35 9l3.6-1.4z" fill="#fff" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`),
   doner: svg(`<g transform="rotate(-32 24 24)"><rect x="5" y="15" width="38" height="18" rx="9" fill="#f2dcae" ${K}/><ellipse cx="38.5" cy="24" rx="4.6" ry="8.4" fill="#a55a2a" ${K2}/><circle cx="37.5" cy="20" r="2" fill="#6fb54a"/><circle cx="39.5" cy="26.5" r="1.9" fill="#e0533c"/><path d="M5 24a9 9 0 0 1 9-9h10v18H14a9 9 0 0 1-9-9z" fill="#fffaf1" ${K}/><path d="M18 15.5v17" stroke="#e0533c" stroke-width="2.6"/></g>`),
@@ -81,7 +82,7 @@ export const ICONS: Record<string, string> = {
 ICONS.ekip = ICONS.people; ICONS.isciler = ICONS.people; ICONS.gorevler = ICONS.gorev; ICONS.kedi = ICONS.cat;
 ICONS.tadilat = ICONS.hammer; ICONS.ayarlar = ICONS.gear; ICONS.ayar = ICONS.gear; ICONS.istasyon = ICONS.menu;
 ICONS.garson = ICONS.tray; ICONS.temizlik = ICONS.broom; ICONS.kurye = ICONS.stopwatch; ICONS.para = ICONS.coin;
-ICONS.sandalye = ICONS.chair; ICONS.saat = ICONS.clock; ICONS.kalp = ICONS.heart; ICONS.yildiz = ICONS.star;
+ICONS.sandalye = ICONS.chair; ICONS.saat = ICONS.clock; ICONS.kalp = ICONS.heart; ICONS.yildiz = ICONS.star; ICONS.vapur = ICONS.ferry;
 ICONS.harita = ICONS.map; ICONS.taksi = ICONS.taxi; ICONS.atki = ICONS.scarf; ICONS.yuzuk = ICONS.ring; ICONS.kamera = ICONS.camera;
 ICONS.nota = ICONS.note; ICONS.semsiye = ICONS.umbrella; ICONS.kronometre = ICONS.stopwatch; ICONS.dekorlar = ICONS.dekor;
 ICONS.durum = ICONS.doner; ICONS.dürüm = ICONS.doner; ICONS['döner'] = ICONS.doner; ICONS['çay'] = ICONS.cay; ICONS.marti = ICONS.gull;
