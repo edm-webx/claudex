@@ -78,6 +78,10 @@ export function installMulk(K: Kernel) {
   /** the account bank lives in the cloud record; a copy rides in the save so a player without an account never loses the deposit */
   const banka = (): BankaRt => { const y = arsa().yedek; const b = (rt.banka ||= { tl: flo(y?.tl), esya: { ...(y?.esya || {}) }, dirty: false, faizGun: flo(y?.faizGun) }) as BankaRt; b.esya ||= {}; b.faizGun = Math.max(flo(b.faizGun), flo(y?.faizGun)); return b; };
   const bankaYedekle = (b: BankaRt) => { arsa().yedek = { tl: flo(b.tl), esya: { ...b.esya }, faizGun: flo(b.faizGun) }; };
+  /** QA ekonomi #4 (2026-11-28): gün sonu borcu (kira, fatura, uzak dükkân maaşı) cep yetmezse mevduattan otomatik ödenir;
+   * parayı ATM'ye yatırıp gideri silmek artık işe yaramaz. Döner: bankadan çekilen tutar. */
+  const bankadanOde = (n: number): number => { if (!(n > 0)) return 0; const b = banka(); const v = Math.min(Math.floor(n), flo(b.tl)); if (v <= 0) return 0; b.tl -= v; b.dirty = true; bankaYedekle(b); return v; };
+  (rt as unknown as { bankadanOde?: (n: number) => number }).bankadanOde = bankadanOde;
   const have = (id: string) => flo(env().esya[id]);
   const give = (id: string, n = 1) => { if (n > 0) env().esya[id] = have(id) + n; };
   const take = (id: string, n = 1): boolean => { if (have(id) < n) return false; const e = env(); e.esya[id] -= n; if (e.esya[id] <= 0) delete e.esya[id]; return true; };
@@ -111,7 +115,7 @@ export function installMulk(K: Kernel) {
   const stat0 = K.stat;
   K.stat = (key: string, n = 1) => { stat0(key, n); onStat(key, n); };
   K.bus.on('sale', (() => onStat('sale', 1)) as never);
-  /** DKN-03: far-shore wages are paid once, at day end: till first, then the player's pocket, never below zero, no debt */
+  /** DKN-03: far-shore wages are paid once, at day end: till first, then the player's pocket, then the bank deposit; never below zero, no debt */
   K.bus.on('dayEnd', (() => {
     const satir: { ad: string; tutar: number; odenen: number }[] = []; let toplam = 0;
     for (const ar of ARSALAR) {
@@ -119,7 +123,8 @@ export function installMulk(K: Kernel) {
       const tutar = Math.round(p.maas || 0); p.maas = 0; if (tutar <= 0) continue;
       const dukkan = Math.min(tutar, Math.floor(p.till)); p.till -= dukkan;
       const cep = Math.min(tutar - dukkan, Math.max(0, Math.floor(S.money))); S.money -= cep;
-      satir.push({ ad: ar.ad || ar.id, tutar, odenen: dukkan + cep }); toplam += tutar;
+      const bnk = (K.rt as unknown as { misafir?: boolean }).misafir ? 0 : bankadanOde(tutar - dukkan - cep);
+      satir.push({ ad: ar.ad || ar.id, tutar, odenen: dukkan + cep + bnk }); toplam += tutar;
     }
     (((K.rt as unknown as { uiLast?: Record<string, unknown> }).uiLast ||= {}) as Record<string, unknown>).isletmeMaas = { toplam, odenen: satir.reduce((x, y) => x + y.odenen, 0), satirlar: satir, gun: S.day };
   }) as never);

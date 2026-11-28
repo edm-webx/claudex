@@ -427,7 +427,9 @@ export function createDenizLook(d: DenizLookDeps): DenizLookView {
       if (ct > loop) { shipCat.rotation.y = PI; const tail = shipCat.getObjectByName('tail'); if (tail) tail.rotation.x = Math.sin(t * 3) * 0.5; }
     }
   }
-  const nightOf = (h: number) => (h >= 19.5 ? Math.min(1, (h - 19.5) / 1.5) : h < 8.2 ? 1 : 0);
+  // QA gün-gece #11: oyun günü 8..32 saat; eskiden 08:00-08:12 tam gece (sonra tek karede sönme) ve 30-32 sabahı tam geceydi.
+  // Akşam 19:30-21:00 yumuşak yanar, şafakta tod.ts 'n' eğrisiyle (29.45 -> 30.75) birlikte yumuşak söner.
+  const nightOf = (h0: number) => { const h = h0 < 8 ? h0 + 24 : h0; return Math.max(0, Math.min(1, (h - 19.5) / 1.5, (30.6 - h) / 1.2)); };
   function animGlitter(hour: number): void {
     const day = hour >= 8 && hour < 19.5 ? Math.min(1, (hour - 8) / 0.8, (19.5 - hour) / 1.2) : 0;
     const warm = hour > 17 ? Math.min(1, (hour - 17) / 2) : 0;
