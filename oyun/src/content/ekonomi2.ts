@@ -55,8 +55,8 @@ export const KEPENK2: [number, number][] = [[1, 0.02], [2, 0.03], [3, 0.04], [4,
 // OLU_BOLGE_DK). Aşama 5: 4,5M -> 3,4M. Tam oyun botu (★5 pads>=15 ile) tohum 3/11: aşama 5 609 -> 568 dk (hedef 600 +-%35),
 // k6'dan tadilata boşluk ~120 -> ~74 dk. Aşama 2/3/4 varışı değişmedi (34/93/322 dk). Bant değişmedi.
 // 2026-11-28 denetim: tam oyun botu aşama 9'da 300M için 150 dk+ ilerlemesiz kaldı (tıkanma; aşama 9 geliri ~0,3M/dk, hedef aralık 9->10 = 600 dk).
-// Aşama 10: 300M -> 170M.
-export const STAGE_COST = [0, 25000, 120000, 650000, 3400000, 6000000, 30000000, 60000000, 110000000, 170000000];
+// Aşama 10: 300M -> 170M. 2026-11-29 tekrar: 170M ile bot 3376. dk 128M ile tıkandı -> 120M.
+export const STAGE_COST = [0, 25000, 120000, 650000, 3400000, 6000000, 30000000, 60000000, 110000000, 120000000];
 export const STAGE_TIME_S = [0, 90, 300, 900, 1800, 2400, 3000, 3600, 4200, 4800];
 /** Stage income multiplier shown on the tadilat card (flat now, the growth is capacity). */
 export const STAGE_MULT = [1, 1.04, 1.08, 1.12, 1.16, 1.2, 1.24, 1.28, 1.32, 1.36];
