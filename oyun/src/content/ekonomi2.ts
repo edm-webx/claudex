@@ -25,9 +25,6 @@ export const TIER_COST_F = [0, 60, 250, 900];
 export const VENUE = { perStage: 0.04, perPlaque: 0.05, perStar: 0.02, siklikMax: 0.08, cap: 1.45 };
 export const STREAK = { step: 0.025, max: 4 };          // Sıcak Tezgah: at most +10 %
 export const SIFTAH_X = 1.5;
-/** 2026-11-28 sahip ("ekonomiyi hedeflere çek", ETKIN_ORAN 1,5-3): Usta eli. Sabri'nin kendi yaptığı ya da taşıdığı ürün (işçi kimliği yok)
- *  bu kat fazla değer satar; elle oynamak işçiye bırakmaktan belirgin kazançlı olsun. */
-export const USTA_ELI_X = 1.5;
 /**
  * EKO-02: yalnız rastgele küçük bonuslar (bozuk para, kedi, şemsiye, dekor bahşişi) günlük tavana tabidir:
  * tavan = max(BONUS_MIN, BONUS_FRAC x günlük hedef geliri). Günlük hedef geliri = dünkü kazanç ile bugünkü satışın büyüğü,

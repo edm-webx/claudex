@@ -6,7 +6,7 @@
 import type { GradeId, ProductId } from '../game/sim/schema';
 import { GAME_DAY_S, DAY_START_H, DAY_END_H } from '../engine/api';
 import { DECOR_EXTRA, DECOR_SETS_EXTRA } from './dekor-katalog';
-import { TIER_PRICE_X, STREAK, SIFTAH_X, USTA_ELI_X, STAGE_MULT, VENUE, KEPENK2 } from './ekonomi2';
+import { TIER_PRICE_X, STREAK, SIFTAH_X, STAGE_MULT, VENUE, KEPENK2 } from './ekonomi2';
 
 export const P = {
   // survey 2026-10-24: one clock for everyone (engine/api.ts). The old 240 s here ended the day at 16:00, so night never came.
@@ -15,7 +15,7 @@ export const P = {
   TIER_X: TIER_PRICE_X,                  // K1..K4 price premium (Faz 2, ekonomi2.ts)
   STREAK_WINDOW_S: 10, STREAK_STEP: STREAK.step, STREAK_MAX: STREAK.max,   // Sıcak Tezgah
   SET_CHANCE: 0.20, SET_CHANCE_SIGN: 0.35,
-  SIFTAH_X: SIFTAH_X, USTA_ELI_X,
+  SIFTAH_X: SIFTAH_X,
   TAD_TOTAL: [...STAGE_MULT, STAGE_MULT[STAGE_MULT.length - 1]], // stage 1..5 (+ Amiral Gemisi), flat (Faz 2)
   TAD_S: [0, 0, 90, 240, 0, 0],          // crew timer (real seconds) to reach stage n in THIS build
   TAD_H_GDD: [0.5, 2, 6, 12, 24],        // GDD crew hours (kept for the next build)
