@@ -1,6 +1,6 @@
 // Eş düzlem (z-fighting) denetimi: node tests/browser/es-duzlem.mjs [çıktı-dizini]
 // Önce: npx vite build --mode development --outDir dist-dev && MARTI_DIST=dist-dev node tools/build-artifact.mjs
-// İskele (büfe 10. aşama, üst geçit açık) ve AVM'nin dört katı taranır; renk/malzemesi farklı iki yüz aynı düzlemde örtüşüyorsa
+// İskele (büfe 10. aşama, üst geçit açık), AVM, stadyum, orman, okul ve hastane (4 kat) taranır; renk/malzemesi farklı iki yüz aynı düzlemde örtüşüyorsa
 // bulgudur (gerçek GPU'da "yanıp sönen siyah kare"). Ayrıca BOZUK NORMAL: uzunluğu 0/NaN köşe normali (GPU'da NaN, bloom siyah
 // dikdörtgene yayar; 2026-11-22 üst geçit merdiveni). KATI=1: bozuk normal varsa çıkış 1 (npm run qa bunu çalıştırır);
 // KATI=2: eş düzlem bulgusu da kırmızı. Ayrıntı: es-duzlem-lib.mjs
@@ -26,11 +26,14 @@ const yer = async (ad, x, z, kat, kutu) => {
   console.log(`${ad}: ${r.ucgen} üçgen, ${r.list.length} eş düzlem, ${r.bozukNormal.length} bozuk normal`); for (const f of r.bozukNormal) console.log(`  BOZUK NORMAL  ${f.kotu}/${f.toplam} köşe  ${f.tip}  ${f.ad}`);
   for (const f of r.list.slice(0, 25)) console.log(`  ${f.alan} m²  @${f.ornek}  n${f.normal} d${f.d}  ${f.a} [${f.renkA}]  ⟂  ${f.b} [${f.renkB}]`);
 };
-const ONLY = (process.env.YER || 'iskele,avm,stadyum,belgrad').split(',');
+const ONLY = (process.env.YER || 'iskele,avm,stadyum,belgrad,okul,hastane').split(',');
 if (ONLY.includes('iskele')) await yer('iskele', 24, 12, 0, { x0: -70, x1: 70, z0: -40, z1: 40 });
 if (ONLY.includes('stadyum')) await yer('stadyum', 404, 12.2, 0, { x0: 360, x1: 480, z0: -60, z1: 80 });
 if (ONLY.includes('belgrad')) await yer('belgrad', 806, 9, 0, { x0: 760, x1: 920, z0: -80, z1: 80 });
 if (ONLY.includes('avm')) await yer('avm', 1200.15, 47, 3, { x0: 1150, x1: 1250, z0: 30, z1: 70 });
+// 2026-11-28 denetim: okul ve hastane iç mekânları da (content/okul-ic.ts OKUL_OX 1350, content/hastane-kat.ts merkez 1500, 4 kat)
+if (ONLY.includes('okul')) await yer('okul', 1350, 42.5, 0, { x0: 1320, x1: 1380, z0: 26, z1: 86 });
+if (ONLY.includes('hastane')) for (const kat of [0, 1, 2, 3]) await yer('hastane' + kat, 1500, kat ? 52 : 46, kat, { x0: 1478, x1: 1522, z0: 40, z1: 70 });
 writeFileSync(join(out, 'es-duzlem.json'), JSON.stringify({ rapor, errs }, null, 1));
 const toplam = Object.values(rapor).reduce((s, r) => s + r.list.length, 0), bozuk = Object.values(rapor).reduce((s, r) => s + r.bozukNormal.length, 0);
 console.log('eş düzlem', toplam, 'bozuk normal', bozuk, 'sayfa hatası', errs.length);

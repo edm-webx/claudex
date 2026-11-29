@@ -204,7 +204,7 @@ describe('save: version alanı (tarama KAYIT [2])', async () => {
 
 // QA 2026-11-27 teknik rapor 04 bulgu 1: checksum'u geçerli ama şekli bozuk (dizi) kayıt boot'ta oyunu kalıcı açılmaz yapıyordu
 describe('save: şekli bozuk kayıt (QA 2026-11-27)', async () => {
-  const { kayitKurtar, BOZUK_ANAHTAR } = await import('../../../src/game/sim/kayit-kurtar');
+  const { kayitKurtar, BOZUK_ANAHTAR } = await import('../../../src/game/kayit-kurtar');
   const rec = (seq: number, json: string) => JSON.stringify({ seq, at: 1, v: SAVE_VERSION, sum: checksum(json), json });
   it('checksum doğru dizi / ilkel kayıt atlanır, önceki sağlam slot açılır', async () => {
     for (const bozuk of ['[1,2,3]', '42', '"x"', 'true']) {

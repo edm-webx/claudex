@@ -38,6 +38,21 @@ describe('gün sonu raporu', () => {
     expect(m.gider.ertelendi).toBeGreaterThan(0);
     expect(m.money).toBe(0);
   });
+  it('QA ekonomi #4: cep yetmezse kalan gider mevduattan ödenir, parayı ATM\'ye yatırmak gideri silmez', () => {
+    const sim = mk(), S = sim.rules.state, R = sim.rules.rt;
+    S.stage = 6; S.money = 0; S.today.sales = 100000; S.today.earned = 0;
+    R.banka = { tl: 500000, esya: {}, dirty: false };
+    const m = gunBitir(sim), due = m.gider.kira + m.gider.fatura;
+    expect(due).toBeGreaterThan(0);
+    expect(m.gider.odenen).toBe(due); expect(m.gider.ertelendi).toBe(0);
+    expect(R.banka.tl).toBe(500000 - due); expect(R.banka.dirty).toBe(true);
+    expect((S.zones.arsa as any).yedek.tl).toBe(500000 - due);   // kayıttaki yedek de güncel: yeniden yükleyince geri gelmez
+    expect(S.money).toBe(0);
+    const sim2 = mk(), S2 = sim2.rules.state, R2 = sim2.rules.rt;   // bankada da yetmezse yine eksiye düşmez
+    S2.stage = 6; S2.money = 100; S2.today.sales = 100000; S2.today.earned = 0; R2.banka = { tl: 200, esya: {}, dirty: false };
+    const m2 = gunBitir(sim2);
+    expect(m2.gider.odenen).toBe(300); expect(R2.banka.tl).toBe(0); expect(S2.money).toBe(0);
+  });
   it('opsiyonel alanlar yoksa gizli: hijyen ve işletme undefined; varsa gün eşleşirse gelir', () => {
     const sim = mk();
     expect(gunBitir(sim).hijyen).toBeUndefined();

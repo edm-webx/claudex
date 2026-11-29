@@ -40,7 +40,12 @@ export const KAYNAK_AD: Record<Kaynak, string> = {
   gorev: 'Görev ve sipariş', hedef: 'Hedef', basarim: 'Başarım', yildiz: 'Yıldız', tadilat: 'Tadilat', orman: 'Orman', faiz: 'Mevduat faizi', diger: 'Diğer',
 };
 /** Day end costs per kiosk stage (index = stage-1): rent, and utilities as a share of the day's sales. */
-export const GIDER = { kira: [0, 150, 550, 1900, 5600, 9000, 14000, 21000, 30000, 42000], fatura: 0.03, minSales: 1 };
+// 2026-11-28 sahip "ekonomiyi hedeflere çek" (ekonomi-hedef.ts HEDEF_GIDER_ORAN: aşama 3 %10-14, 6 %14-20, 10 %18-24). Eski: kira [0,150,550,1900,
+// 5600,9000,14000,21000,30000,42000] + fatura %3 = satışın %3-5'i, para değer kaybediyordu. Fatura (elektrik, su, tüp) mekân büyüdükçe artar.
+export const GIDER = { kira: [0, 600, 2400, 7600, 22000, 36000, 56000, 84000, 120000, 170000], fatura: 0.03,
+  faturaAsama: [0.03, 0.05, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15], minSales: 1 };
+/** aşamanın fatura oranı (satışın payı) */
+export const faturaOran = (stage: number): number => GIDER.faturaAsama[Math.max(0, Math.min(GIDER.faturaAsama.length - 1, (stage || 1) - 1))] ?? GIDER.fatura;
 /** Offline: hours cap and rate per kepenk level (rate × idle income/min). */
 export const KEPENK2: [number, number][] = [[1, 0.02], [2, 0.03], [3, 0.04], [4, 0.05]];
 /** Tadilat costs (stage 2..5) and crew seconds: rarer, dearer, real change. */
@@ -49,7 +54,9 @@ export const KEPENK2: [number, number][] = [[1, 0.02], [2, 0.03], [3, 0.04], [4,
 // 2026-11-27 erken oyun QA: aşama 4'te k6 (5★) alındıktan sonra 4,5M'ye ~120 dk yalnız para biriktiriliyordu (ölü bölge sınırı 90 dk,
 // OLU_BOLGE_DK). Aşama 5: 4,5M -> 3,4M. Tam oyun botu (★5 pads>=15 ile) tohum 3/11: aşama 5 609 -> 568 dk (hedef 600 +-%35),
 // k6'dan tadilata boşluk ~120 -> ~74 dk. Aşama 2/3/4 varışı değişmedi (34/93/322 dk). Bant değişmedi.
-export const STAGE_COST = [0, 25000, 120000, 650000, 3400000, 6000000, 30000000, 60000000, 110000000, 300000000];
+// 2026-11-28 denetim: tam oyun botu aşama 9'da 300M için 150 dk+ ilerlemesiz kaldı (tıkanma; aşama 9 geliri ~0,3M/dk, hedef aralık 9->10 = 600 dk).
+// Aşama 10: 300M -> 170M. 2026-11-29 tekrar: 170M ile bot 3376. dk 128M ile tıkandı -> 120M.
+export const STAGE_COST = [0, 25000, 120000, 650000, 3400000, 6000000, 30000000, 60000000, 110000000, 120000000];
 export const STAGE_TIME_S = [0, 90, 300, 900, 1800, 2400, 3000, 3600, 4200, 4800];
 /** Stage income multiplier shown on the tadilat card (flat now, the growth is capacity). */
 export const STAGE_MULT = [1, 1.04, 1.08, 1.12, 1.16, 1.2, 1.24, 1.28, 1.32, 1.36];

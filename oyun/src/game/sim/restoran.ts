@@ -98,6 +98,7 @@ export interface RestoranApi {
   rezerve?(p: ProductId): number;
   /** test / denetim */
   debug?(): { gorevler: number; tepsi: number; claimed: number; isinlanma: number };
+  gorevYol?(table: number, wid: number, at: Vec2): { wid: number; tur: string; yas: number; kalan?: number; ben?: number } | null;
   // ── BUF-10 bölgeler + ortak bahşiş kumbarası ──
   /** masa kümeleri ve garson ataması (UI: bölge seçici bunu okur) */
   bolgeler?(): { id: string; masalar: number[]; komsu: string[]; garsonlar: number[] }[];
@@ -482,7 +483,10 @@ export function installRestoran(K: Kernel, cu: Cu, settle: (c: Customer, items: 
     const sahip = garsonlar().some(w => w.id !== wid && atama.get(w.id) === gz);
     if (!sahip) return { ok: true, ic: false };
     // 2026-11-27 QA-1: üst katta (çatı / Şef salonu) duran garson aynı kattaki her masaya komşu gibi yardım eder (merdiven inip çıkan bölge sahibini beklemesin)
-    const ust = masaCati(table), komsu = (bolgeList.find(b => b.id === z)?.komsu.includes(gz) ?? false) || (!!ust && katSon.get(wid) === ust);
+    // 2026-11-28 denetim: komşuluk kat değiştirmez. Çatı bölgesinin garsonu yerdeki komşu bölgeye (ya da tersi) "komşu" diye inmez: aşama 10 masa 64 (çatı E)
+    // menüsü, b19 garsonu yerde batı uçta komşu masalara bakarken 30 sn+ bekledi. Uzun bekleyen iş için `uzak` kuralı yine geçerli.
+    const zb = bolgeList.find(b => b.id === z), zKat = zb && zb.masalar.length ? masaCati(zb.masalar[0]) ?? null : null;
+    const ust = masaCati(table), komsu = ((zb?.komsu.includes(gz) ?? false) && zKat === (ust ?? null)) || (!!ust && katSon.get(wid) === ust);
     // 2026-11-22: komşu olmasa da uzun bekleyen masaya boştaki garson gider (park büfenin arkasına taşınınca bölgeler uzaklaştı, boştaki garson 60 sn+ bekleyen menülere bakmıyordu)
     return { ok: (komsu && yas >= ADISYON.yardimBekleS) || (uzak && yas >= ADISYON.yardimUzakS), ic: false };
   }
@@ -818,6 +822,12 @@ export function installRestoran(K: Kernel, cu: Cu, settle: (c: Customer, items: 
     isAl, tabakAl, tepsi: tepsiOf, isTamam, tabakGeri, isBirak,
     passDurak(wid) { const g = gorevler.find(k => k.wid === wid && k.tur === 'tabak' && k.src === 'pass'); return g ? passNokta(g.yer) : null; },
     rezerve: p => gorevler.filter(g => g.tur === 'tabak' && !g.item && g.src === 'counter' && g.p === p).length,
+    /** denetim (aşama botu): masanın menü/sipariş/hesap işi kimde, alanın kalan yolu ve `wid`in o masaya yolu (claimDOf, yakinDevir ile aynı ölçü) */
+    gorevYol: (table: number, wid: number, at: Vec2) => {
+      const g = gorevler.find(x => x.table === table && (x.tur === 'menu' || x.tur === 'siparis' || x.tur === 'hesap'));
+      if (!g) return null;
+      return { wid: g.wid, tur: g.tur, yas: g.yas, kalan: g.claimD === undefined ? undefined : g.claimD - GARSON_HIZ * (saat - g.claimT), ben: claimDOf(table, { ...at, kat: katSon.get(wid) ?? null }) };
+    },
     debug: () => ({ gorevler: gorevler.length, tepsi: gorevler.filter(g => g.item).length, claimed: gorevler.filter(g => g.wid).length, isinlanma }),
     bolgeler() { bolgeYenile(); return bolgeList.map(b => ({ id: b.id, masalar: [...b.masalar], komsu: [...b.komsu], garsonlar: [...atama].filter(([, z]) => z === b.id).map(([w]) => w) })); },
     bolgeOf(wid) { bolgeYenile(); return atama.get(wid) ?? null; },

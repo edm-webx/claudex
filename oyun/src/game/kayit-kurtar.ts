@@ -3,10 +3,10 @@
  * her açılışta "boot failed" ile oyunu kalıcı açılmaz yapıyordu).
  * Sıra: bozuk kayıt cihaza yedeklenir (localStorage BOZUK_ANAHTAR, en son bozuk olan) -> eski slotlar, günlük yedekler,
  * göç öncesi yedekler yeniden denenir (son iyi kayıt) -> hiçbiri kurulamazsa yeni oyun. Kayıt asla sessizce silinmez.
- * boot.ts kullanır; tests/sim/kayit-kurtar.test.ts.
+ * boot.ts kullanır; tests/unit/save/save.test.ts. (sim/ dışında: localStorage ve Date.now kullanır, lint:sim saflığı)
  */
-import type { SaveStore, Logger } from '../../engine/api';
-import type { GameState } from './schema';
+import type { SaveStore, Logger } from '../engine/api';
+import type { GameState } from './sim/schema';
 
 export const BOZUK_ANAHTAR = 'martikoy-bozuk-kayit';
 /** en çok bu kadar yedek denenir (açılış uzamasın) */

@@ -84,7 +84,7 @@ import { defaultSign } from '../content/sign-fonts';
 import { createSim, openNav, lerpPose, type SimFull } from './headless';
 import { defaultState, SAVE_KEY, SAVE_VERSION, type GameState, type HeroId } from './sim/schema';
 import { createGameSave, createStateSave } from './sim/save';
-import { kayitKurtar } from './sim/kayit-kurtar';
+import { kayitKurtar } from './kayit-kurtar';
 import { installBekci, type BekciHandle } from './sim/bekci';
 import { createGunSonu } from './ui/gun-sonu';
 import { createKulis } from './ui/kulis';
@@ -337,7 +337,7 @@ export async function boot(canvas: HTMLCanvasElement | null): Promise<void> {
     { nav, anchors: zones ? (id => zones.anchors(id)) : undefined, perf: P, log, startPos: sv ? undefined : zStart, now: () => platform.clock.now() },
   );
   // QA 2026-11-27: checksum'u geçerli ama oyunu kuramayan kayıt her açılışta #fail veriyordu. Bozuk kayıt kenara yedeklenir,
-  // sırayla eski slotlar / günlük yedekler denenir (son iyi kayıt); hiçbiri olmazsa yeni oyun (sim/kayit-kurtar.ts)
+  // sırayla eski slotlar / günlük yedekler denenir (son iyi kayıt); hiçbiri olmazsa yeni oyun (kayit-kurtar.ts)
   try { sim = simKur(loaded); } catch (e) {
     log.error('save unusable at boot', e);
     const k = await kayitKurtar(save, loaded, simKur, log);
@@ -624,7 +624,7 @@ export async function boot(canvas: HTMLCanvasElement | null): Promise<void> {
   let adminEditor: () => void = () => { /* set below once the editor deps exist */ };
   // Eğitici kartları (2026-11-26 sahip: Tente): ilk kez olan şeyde oyunu durdurur, kamerayı hedefe götürür (ui/egitici.ts, content/egitici.ts)
   const egitici: EgiticiView | null = panels ? make('egitici', () => createEgitici({ root: U.root, rules: () => sim.rules, project,
-    mesgul: () => !!acilis?.kamera(), digerOyuncu: () => (online ? online.peers().length : 0),
+    mesgul: () => !!acilis?.kamera(), digerOyuncu: () => (online ? online.peers().length : 0), panelKapat: () => command({ kind: 'closePanel' } as never),
     sfx: id => { try { audio?.sfx(id); } catch { /* */ } }, toast: t => U.toast(t, 'info') })) : null;
   const adminPanel = playMode && uiReal && online ? make('adminPanel', () => createAdminPanel({ root: U.root, peers: () => online.peers(), toast: t => U.toast(t, 'info'), sfx: id => { try { audio?.sfx(id); } catch { /* */ } },
     teleport: (x, z, kat?: number) => { sim.command({ kind: 'teleport', x, z, kat }); camHold = null; cam.snap(walk.pos); }, myPos: () => ({ x: walk.pos.x, z: walk.pos.z }),
