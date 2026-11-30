@@ -131,6 +131,16 @@ describe('zones', () => {
     zz.register(pier()); zz.flush({ x: 0, z: 0 }); zz.flush({ x: 200, z: 0 });
     expect(z2.prefab.instance('b1')).toBeUndefined();
   });
+  // 2026-11-30 denetim: dönüşte attach işi kuyruktayken başka bölgenin boşalması önbelleği kırpınca kök boş takılıyordu
+  it('a queued re-attach survives another zone unloading in the same frame (cache trim)', () => {
+    const z2 = setup({}); const zz = createZones({ scene: z2.scene, prefab: z2.prefab, dress: createDress({ noart: true } as Parameters<typeof createDress>[0]), quality: { current: () => ({ buildBudgetMs: 3, maxLiveZones: 3 }) } as unknown as Quality, retain: 1 });
+    zz.register(pier()); zz.register({ ...pier(), id: 'uzak', bounds: { x0: 190, z0: -10, x1: 210, z1: 10 }, minState: undefined, props: [{ id: 'u1', prefab: 'z.box', pos: { x: 200, z: 0 } }] });
+    zz.flush({ x: 0, z: 0 }); zz.flush({ x: 200, z: 0 });
+    zz.update({ x: 0, z: 0 }); zz.flush({ x: 0, z: 0 });
+    expect(zz.state('pier')).toBe('hot');
+    expect(zz.instancesOf('pier').length).toBe(2);
+    expect(z2.prefab.instance('b1')?.object.parent).toBe(zz.root('pier'));
+  });
   it('memory cap holds the farthest zone at sim', () => {
     const { zones } = setup({ live: 1 });
     zones.register(pier());

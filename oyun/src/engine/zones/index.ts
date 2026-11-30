@@ -223,7 +223,9 @@ export function createZones(deps: MotorZonesDeps): MotorZones {
   function destroyInsts(z: ZoneRt) { z.insts.forEach(i => i.remove()); z.insts = []; z.cached = null; }
   /** Keeps at most `retain` detached roots (least recently left dropped first). */
   function trimCache() {
-    const c = [...zones.values()].filter(z => z.cached).sort((a, b) => b.cachedAt - a.cachedAt);
+    // 2026-11-30 denetim: geri dönüşte 'attach' işi kuyruktayken (building) başka bölge boşalıp önbelleği kırpınca bu kökün
+    // örnekleri siliniyor, iş yine de boş kökü takıyordu: stadyum/orman dönüşü iskele + karşı yaka zemini ve prefabları kayboluyordu
+    const c = [...zones.values()].filter(z => z.cached && !z.building).sort((a, b) => b.cachedAt - a.cachedAt);
     c.slice(retain).forEach(destroyInsts);
   }
   function unload(z: ZoneRt, dropCache = false) {
