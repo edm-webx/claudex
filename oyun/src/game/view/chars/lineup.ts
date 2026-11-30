@@ -123,7 +123,7 @@ const VIEWS: Record<string, () => void> = {
       label(new T.Vector3(g.x, 0, g.z + 0.42), TYPE_TR[ty], 0);
     });
     updaters.push(dt => crowd.update(dt));
-    (window as any).__crowd = crowd;
+    (window as any).__crowd = crowd; (window as any).__CHL = (k: number, ty?: string, sd?: number) => ty ? CH.randomLook(ty, C.rng(sd || 1)) : Object.assign(CH.randomLook('universiteli', C.rng(77)), { idleArms: k, props: [], back: null, mobility: null, age: 'adult' });
     camCfg = { dir: [0, portrait ? 1 : 0.75, 1], box: boxOf(pts, 1.9, 0.5), fov: 36 };
   },
   crowd() {
