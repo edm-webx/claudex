@@ -231,15 +231,20 @@ const glow = (c: string) => { const k = 'glow' + c; let m = mats.get(k); if (!m)
 /** Wheels (axles at xs), headlights at the +x front, tail lights at the back; the model faces +x. */
 function wheels(g: T.Group, len: number, wid: number, r: number, xs: number[]) {
   // PRF-09: tyres tucked 0.2 m under the body so nothing below the skirt pokes past the lane (kerb and medians are 14 cm high)
-  for (const x of xs) for (const sg of [-1, 1]) { g.add(cyl(r, r, 0.31, TYRE(), x, r, sg * (wid / 2 - 0.2))); g.add(cyl(r * 0.5, r * 0.5, 0.32, HUB(), x, r, sg * (wid / 2 - 0.2))); }
+  for (const x of xs) for (const sg of [-1, 1]) { if (len > 7) g.add(cyl(r * 1.22, r * 1.22, 0.04, lam('#14151a'), x, r + 0.04, sg * (wid / 2 + 0.03))); g.add(cyl(r, r, 0.31, TYRE(), x, r, sg * (wid / 2 - 0.2))); g.add(cyl(r * 0.5, r * 0.5, 0.32, HUB(), x, r, sg * (wid / 2 - 0.2))); }
   for (const sg of [-1, 1]) { g.add(box(0.06, 0.2, 0.34, glow('#fff3c4'), len / 2 + 0.01, r + 0.5, sg * (wid / 2 - 0.35))); g.add(box(0.06, 0.2, 0.3, glow('#ff3b30'), -len / 2 - 0.01, r + 0.5, sg * (wid / 2 - 0.3))); }
 }
 /** City bus (and metrobus when len is long): body, window band with pillars, roof unit, doors, wheels, destination sign. */
 function busBody(c: string, len: number, label: string): T.Group {
   const b = new T.Group(), wid = 1.4, H = 2.9, r = 0.5;   // 2026-11-09 user: buses still touch; 2026-11-27: the lanes are 1.7 m now (the 42B lane took 2.9 m), so buses are 1.4 m wide, cars 1.5
   b.add(box(len, 0.28, wid - 0.1, lam('#2b2d31'), 0, r + 0.1, 0));                       // chassis skirt
-  b.add(box(len, H - 0.9, wid, lam(c), 0, 0.9 + (H - 0.9) / 2, 0));                       // body
-  b.add(box(len - 0.2, 0.2, wid - 0.15, lam('#f4f2ec'), 0, H + 0.1, 0));                  // roof cap
+  // QA-g8 (2026-11-30): düz kutu yerine yuvarlak burunlu gövde: ön uç yarım silindir, tavan kapağı ve cam da burnu izler; tekerlek kemerleri koyu daire
+  const nose = wid / 2, bh = H - 0.9, bm = lam(c);
+  b.add(box(len - nose, bh, wid, bm, -nose / 2, 0.9 + bh / 2, 0));                          // body (front half-cylinder follows)
+  const hc = (rad: number, hh: number, m: T.Material, y: number, x: number, t0 = 0, tl = Math.PI) => { const o = new T.Mesh(new T.CylinderGeometry(rad, rad, hh, 16, 1, false, t0, tl), m); o.position.set(x, y, 0); return o; };
+  b.add(hc(nose, bh, bm, 0.9 + bh / 2, len / 2 - nose));
+  b.add(box(len - 0.2 - nose, 0.2, wid - 0.15, lam('#f4f2ec'), -nose / 2 - 0.1, H + 0.1, 0));    // roof cap
+  b.add(hc(nose - 0.075, 0.2, lam('#f4f2ec'), H + 0.1, len / 2 - nose - 0.1));
   b.add(box(len * 0.34, 0.2, wid * 0.55, lam('#d9dde2'), -len * 0.15, H + 0.3, 0));        // AC unit
   for (const sg of [-1, 1]) {
     b.add(box(len - 0.9, 0.95, 0.05, GLASS(), -0.1, 2.25, sg * (wid / 2 + 0.015)));         // side windows
@@ -248,10 +253,10 @@ function busBody(c: string, len: number, label: string): T.Group {
     b.add(box(1.0, 1.9, 0.08, lam('#cfd8df'), len / 2 - 2.0, 1.55, sg * (wid / 2 + 0.036)));  // door (2026-11-21: proud of the window and stripe, no coplanar faces)
     b.add(box(len - 0.8, 0.1, 0.06, lam('#ffffff'), -0.1, 1.0, sg * (wid / 2 + 0.02)));      // stripe
   }
-  b.add(box(0.05, 1.15, wid - 0.3, GLASS(), len / 2 + 0.015, 2.0, 0));                     // windscreen
+  b.add(hc(nose + 0.012, 1.15, GLASS(), 2.0, len / 2 - nose, Math.PI / 2 - 1.05, 2.1));      // windscreen (wraps the nose)
   b.add(box(0.06, 0.3, 1.2, glow('#ffb347'), len / 2 + 0.02, 2.85, 0));                    // route sign
   b.add(box(0.05, 0.9, wid - 0.4, GLASS(), -len / 2 - 0.015, 2.1, 0));                     // rear window
-  b.add(box(0.1, 0.25, wid, lam('#2b2d31'), len / 2 + 0.03, 0.75, 0));                     // front bumper
+  b.add(hc(nose + 0.03, 0.25, lam('#2b2d31'), 0.75, len / 2 - nose));                      // front bumper
   const tx = signTex(label, '#111', '#ffb347'); const sg2 = new T.Mesh(new T.PlaneGeometry(1.1, 0.28), new T.MeshBasicMaterial({ map: tx })); sg2.position.set(len / 2 + 0.055, 2.85, 0); sg2.rotation.y = Math.PI / 2; b.add(sg2);
   wheels(b, len, wid, r, len > 7 ? [len / 2 - 1.4, 0, -len / 2 + 1.4] : [len / 2 - 1.3, -len / 2 + 1.5]);
   return b;

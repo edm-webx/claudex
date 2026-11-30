@@ -262,7 +262,7 @@ export function itemInto(b?: any, product?: any, tier?: any, m?: any) {
     b.cyl(r * 0.84, r * 0.84, 0.02, fill, 0.2, y, 0, { rz: HP, seg: 10 });
     [[0.03, 0.03, K.tomato], [-0.03, -0.02, t === 2 ? '#a65aa0' : K.tomato], [0.0, -0.04, '#5a9e3f'], [-0.04, 0.035, '#5a9e3f'], [0.04, -0.03, t === 3 ? '#f5c542' : '#f0e6c8']].forEach(([dz, dy, c]: any) => b.sph(0.022, c, 0.205, y + dy, dz, { ws: 6, hs: 4 }));
     if (t === 3) b.cap(0.022, 0.08, '#6aa84f', -0.02, y + r + 0.02, 0.0, { rz: HP });
-    if (t === 4) { b.tor(0.17, 0.012, '#a8322a', 0.02, y, 0, { ry: HP, rs: 4, ts: 24 }); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; b.sph(0.016, '#c23e2c', 0.02, y + Math.cos(a) * 0.17, Math.sin(a) * 0.17, { ws: 4, hs: 3 }); } }
+    if (t === 4) { const rr = r + 0.014; for (const bx of [-0.02, 0.08]) b.tor(rr, 0.01, '#a8322a', bx, y, 0, { ry: HP, rs: 4, ts: 24 }); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; b.sph(0.012, '#c23e2c', 0.03, y + Math.cos(a) * rr, Math.sin(a) * rr, { ws: 4, hs: 3 }); } }   // QA-g5: sargı çubuğa değer (eskiden 0.17'lik havada halka)
   } else if (product === 'cay') {
     const sauc = ['#fbfaf6', '#bfe3f0', '#ffffff', K.gold][t - 1];
     b.cyl(0.075, 0.062, 0.016, sauc, 0, 0.008, 0, { seg: 14, uv: t === 3 ? R.cini : undefined });
@@ -277,23 +277,23 @@ export function itemInto(b?: any, product?: any, tier?: any, m?: any) {
     if (t === 1) { b.cyl(0.058, 0.048, 0.14, '#ffffff', 0, 0.07, 0, { seg: 12 }); b.cyl(0.0595, 0.0535, 0.07, '#ffffff', 0, 0.075, 0, { seg: 12, open: true, uv: R.ayranbey }); b.cyl(0.062, 0.062, 0.01, '#c8d8ec', 0, 0.145, 0, { seg: 12 }); }
     else if (t === 2) { b.lathe([[0, 0], [0.045, 0], [0.052, 0.13], [0, 0.13]], '#fbfbf7', 0, 0, 0, { seg: 12 }); b.cyl(0.053, 0.053, 0.02, '#e6f2f6', 0, 0.14, 0, { seg: 12, open: true }); [[0, 0], [0.02, 0.015], [-0.02, -0.01]].forEach(([x, z]) => b.sph(0.022, '#ffffff', x, 0.135, z, { ws: 6, hs: 4 })); }
     else if (t === 3) { b.lathe([[0, 0], [0.05, 0], [0.075, 0.03], [0.08, 0.07], [0, 0.07]], K.copper, 0, 0, 0, { seg: 14 }); [[0, 0.09, 0, 0.05], [0.04, 0.08, 0.02, 0.035], [-0.035, 0.085, -0.02, 0.035], [0.01, 0.12, 0.0, 0.035]].forEach(([x, y, z, r]) => b.sph(r, '#ffffff', x, y, z, { ws: 8, hs: 6 })); }
-    else { b.lathe([[0, 0], [0.042, 0], [0.05, 0.11], [0, 0.11]], '#fbfbf7', 0, 0, 0, { seg: 12 }); b.cyl(0.051, 0.051, 0.02, '#e6f2f6', 0, 0.115, 0, { seg: 12, open: true }); [[0, 0.19, 0, 0.04], [0.035, 0.18, 0, 0.03], [-0.035, 0.185, 0.01, 0.03], [0.0, 0.215, 0.0, 0.03]].forEach(([x, y, z, r]) => b.sph(r, '#ffffff', x, y, z, { ws: 8, hs: 6 })); }
+    else { b.lathe([[0, 0], [0.042, 0], [0.05, 0.11], [0, 0.11]], '#fbfbf7', 0, 0, 0, { seg: 12 }); b.cyl(0.051, 0.051, 0.02, '#e6f2f6', 0, 0.115, 0, { seg: 12, open: true }); [[0, 0.158, 0, 0.04], [0.035, 0.15, 0, 0.03], [-0.035, 0.153, 0.01, 0.03], [0.0, 0.186, 0.0, 0.03]].forEach(([x, y, z, r]) => b.sph(r, '#ffffff', x, y, z, { ws: 8, hs: 6 })); }
   } else if (product === 'simit') {
     if (t === 3) { b.cyl(0.15, 0.13, 0.014, '#fbfaf6', 0, 0.007, 0, { seg: 16 }); b.push(mtx(-0.04, 0.012, 0, 0, 0, 0, 0.75, 0.75, 0.75)); }
     b.tor(0.08, 0.03, '#ffffff', 0, 0.03, 0, { rx: HP, rs: 8, ts: 16, uv: R.sesame });
     if (t === 3) { b.pop(); b.box(0.06, 0.012, 0.05, '#f5c542', 0.08, 0.02, -0.06, { r: 0.004 }); [[0.09, 0.04], [0.06, 0.08]].forEach(([x, z]) => b.cyl(0.026, 0.026, 0.01, K.tomato, x, 0.02, z, { seg: 10 })); [[-0.08, 0.09, '#2a2a2a'], [-0.05, 0.11, '#6a7a3a'], [0.02, 0.11, '#2a2a2a']].forEach(([x, z, c]) => b.sph(0.013, c, x, 0.024, z, { ws: 6, hs: 4 })); b.sph(0.03, '#ffffff', 0.1, 0.015, -0.0, { tl: HP, ws: 8, hs: 4 }); b.cyl(0.016, 0.016, 0.004, '#f5b82e', 0.1, 0.044, 0, { seg: 8 }); }
     if (t === 2) b.box(0.07, 0.022, 0.05, '#fbfbf2', 0.0, 0.07, 0.0, { r: 0.006, ry: 0.3 });
-    if (t === 4) { b.tor(0.14, 0.006, K.gold, 0, 0.03, 0, { rx: HP - 0.35, rs: 4, ts: 28 }); for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + 0.4; b.sph(0.013, '#f6e2b4', Math.cos(a) * 0.14, 0.03 + Math.sin(a) * 0.14 * Math.sin(0.35), Math.sin(a) * 0.14 * Math.cos(0.35), { ws: 6, hs: 4 }); } }
+    if (t === 4) { b.cyl(0.15, 0.14, 0.008, K.gold, 0, 0.004, 0, { seg: 18 }); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + 0.2; b.sph(0.01, '#f6e2b4', Math.cos(a) * 0.135, 0.012, Math.sin(a) * 0.135, { ws: 5, hs: 4 }); } }   // QA-g5: altın tepsi, simit tepsiye oturur
   } else if (product === 'tost') {
     const th = t === 2 ? 0.022 : 0.03, crust = t === 2 ? '#e3a95a' : '#c98a4a';
     b.box(0.17, th, 0.15, crust, 0, th / 2, 0, { r: 0.008 });
     if (t === 3) { b.box(0.18, 0.012, 0.16, '#6aa84f', 0, th + 0.006, 0, { r: 0.004 }); b.box(0.165, 0.01, 0.14, K.tomato, 0, th + 0.017, 0, { r: 0.003 }); b.box(0.17, 0.012, 0.15, '#e88a9a', 0, th + 0.028, 0, { r: 0.004 }); }
     const ty = t === 3 ? th + 0.034 : th;
     b.box(0.182, 0.012, 0.158, '#f5c542', 0, ty + 0.006, 0, { r: 0.004 });
-    [[-0.07, 0.07], [0.08, -0.06], [0.0, 0.075]].forEach(([x, z]) => b.cyl(0.02, 0.02, 0.012, '#a8322a', x, ty + 0.007, z, { seg: 8 }));
+    [[-0.055, 0.05], [0.058, -0.045], [0.0, 0.052]].forEach(([x, z]) => b.cyl(0.02, 0.02, 0.012, '#a8322a', x, ty + 0.007, z, { seg: 8 }));   // QA-g5: domates diskleri ekmeğin içinde
     b.box(0.17, th, 0.15, '#ffffff', 0, ty + 0.012 + th / 2, 0, { r: 0.008, uv: R.grill });
     if (t === 2) { b.sph(0.012, '#f5c542', 0.09, ty + 0.0, 0.02, { ws: 5, hs: 4 }); b.sph(0.01, '#f5c542', -0.05, ty - 0.004, 0.08, { ws: 5, hs: 4 }); }
-    if (t === 4) { b.tor(0.09, 0.008, '#f5c542', 0.0, ty + th + 0.03, 0, { arc: PI, rs: 4, ts: 14 }); b.tor(0.05, 0.007, '#f5c542', 0.04, ty + th + 0.04, 0.02, { arc: PI, rs: 4, ts: 10, rz: 0.5 }); }
+    if (t === 4) { b.tor(0.07, 0.007, '#f5c542', 0.0, ty + th * 2 + 0.018, 0, { rx: HP, rs: 4, ts: 18 }); b.tor(0.04, 0.006, '#f5c542', 0.0, ty + th * 2 + 0.018, 0, { rx: HP, rs: 4, ts: 14 }); }   // QA-g5: peynir halkaları ekmeğin üstünde yatar
   } else if (product === 'gazoz') {
     if (t === 2) { b.cyl(0.036, 0.036, 0.12, '#ffffff', 0, 0.06, 0, { seg: 12, uv: R.kolaz }); b.cyl(0.033, 0.036, 0.012, '#d8dee2', 0, 0.126, 0, { seg: 12 }); b.box(0.025, 0.004, 0.012, '#c9d1d8', 0.008, 0.133, 0, { r: 0 }); }
     else if (t === 3) { b.lathe([[0, 0], [0.04, 0], [0.048, 0.13], [0, 0.13]], '#f3efc0', 0, 0, 0, { seg: 12 }); b.cyl(0.049, 0.049, 0.02, '#e6f2f6', 0, 0.135, 0, { seg: 12, open: true }); [[0.012, 0.01], [-0.015, -0.008]].forEach(([x, z]) => b.box(0.025, 0.025, 0.025, '#e6f6ff', x, 0.125, z, { r: 0.005, ry: x * 20 })); b.cyl(0.032, 0.032, 0.008, '#f5e04a', 0.04, 0.13, 0.0, { rz: HP - 0.3, seg: 10 }); b.cyl(0.005, 0.005, 0.16, K.red, -0.012, 0.15, 0.01, { rz: 0.25, seg: 4 }); }

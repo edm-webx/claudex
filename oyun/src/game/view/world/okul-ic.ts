@@ -38,7 +38,7 @@ function bayrakTex(): T.CanvasTexture {
 }
 const agac = (b: Batch, x: number, z: number, s = 1, ton = 0) => {
   const C = [['#4f8a4a', '#5f9a52', '#3f7a3a'], ['#5a9a4a', '#6aaa55', '#4a8a3f']][ton % 2];
-  b.cyl(0.13 * s, 0.19 * s, 2.3 * s, '#6b4a2a', x, 1.15 * s, z, { seg: 7 }); b.ico(1.25 * s, C[0], x, 2.9 * s, z, { d: 1 }); b.ico(0.9 * s, C[1], x + 0.5 * s, 3.4 * s, z - 0.2 * s, { d: 1 }); b.ico(0.8 * s, C[2], x - 0.45 * s, 3.3 * s, z + 0.35 * s, { d: 1 });
+  b.cyl(0.13 * s, 0.19 * s, 2.3 * s, '#6b4a2a', x, 1.15 * s, z, { seg: 7 }); b.tac(1.35 * s, C[0], x, 2.8 * s, z); b.tac(0.95 * s, C[1], x + 0.55 * s, 3.4 * s, z - 0.2 * s); b.tac(0.85 * s, C[2], x - 0.5 * s, 3.3 * s, z + 0.35 * s);
 };
 const bank = (b: Batch, x: number, z: number, w: number, ry: number) => {
   b.push(mtx(x, 0, z, 0, ry * HP, 0));

@@ -6,6 +6,10 @@
 import * as T from 'three';
 import { yemekVar, yemekGeo } from '../../content/prefabs/yemek/yemek-geo';
 import { MAT } from '../../content/prefabs/common/v2kit';
+import { itemGeo } from '../../content/prefabs/iskele/props';
+
+/** QA-g3: büfenin 6 ürünü yemek tarifinde yok; ikonu kademe-1 büfe modelinden çizilir (yemekVar yalnız tarifleri sayar) */
+const URUN6 = new Set(['doner', 'cay', 'ayran', 'simit', 'tost', 'gazoz']);
 
 const cache = new Map<string, string>();
 let R: T.WebGLRenderer | null = null, sc: T.Scene | null = null, cam: T.PerspectiveCamera | null = null, mesh: T.Mesh | null = null, bos = 0;
@@ -23,11 +27,11 @@ function birak(): void { if (!R) return; try { R.dispose(); R.forceContextLoss()
 /** ürünün ikonu (data URL) ya da '' (tarifi yok / WebGL yok) */
 export function yemekIkon(id: string): string {
   const c = cache.get(id); if (c !== undefined) return c;
-  if (!yemekVar(id) || typeof document === 'undefined') { cache.set(id, ''); return ''; }
+  if (!(URUN6.has(id) || yemekVar(id)) || typeof document === 'undefined') { cache.set(id, ''); return ''; }
   let url = '';
   if (kur()) {
     try {
-      const g = yemekGeo(id); mesh!.geometry = g; mesh!.material = MAT.atlas; g.computeBoundingSphere(); SPH.copy(g.boundingSphere!);
+      const g = URUN6.has(id) ? itemGeo(id, 1) : yemekGeo(id); mesh!.geometry = g; mesh!.material = MAT.atlas; g.computeBoundingSphere(); SPH.copy(g.boundingSphere!);
       const d = Math.max(0.1, SPH.radius) / Math.sin(15 * Math.PI / 180);
       cam!.position.copy(SPH.center).add(new T.Vector3(0.55, 0.75, 1).normalize().multiplyScalar(d)); cam!.lookAt(SPH.center);
       R!.render(sc!, cam!); url = R!.domElement.toDataURL('image/png');

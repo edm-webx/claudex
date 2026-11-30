@@ -14,6 +14,7 @@
  * the hero walks north of the pitch so it never hides Sabri.
  */
 import * as T from 'three';
+import { tacGeometry } from '../../../engine/prefab/tac';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Rules } from '../../sim/state';
 import { mulkApi } from '../../sim/mulk';
@@ -140,8 +141,8 @@ export function createStadyumView(d: StadyumViewDeps): StadyumView {
   // trees: trunk + three canopy blobs, instanced
   {
     const trunkG = kit.geo(new T.CylinderGeometry(0.16, 0.24, 2.4, 7)); trunkG.translate(0, 1.2, 0);
-    const leafG = kit.geo(new T.IcosahedronGeometry(1.3, 0));
-    const tr = new T.InstancedMesh(trunkG, M('#5a3d26', { roughness: 0.9 }), TREES.length), lf = new T.InstancedMesh(leafG, M('#3f7a3a', { roughness: 0.85, flatShading: true }), TREES.length * 3);
+    const leafG = kit.geo(tacGeometry(1.3, 1, lo ? 1 : 2).clone());
+    const tr = new T.InstancedMesh(trunkG, M('#5a3d26', { roughness: 0.9 }), TREES.length), lf = new T.InstancedMesh(leafG, M('#3f7a3a', { roughness: 0.85 }), TREES.length * 3);
     const m4 = new T.Matrix4(), q = new T.Quaternion(), v = new T.Vector3(), sc = new T.Vector3(), c = new T.Color();
     TREES.forEach(([x, z], i) => {
       tr.setMatrixAt(i, m4.makeTranslation(x, 0, z));
@@ -164,8 +165,8 @@ export function createStadyumView(d: StadyumViewDeps): StadyumView {
       pts.push([x, z, 0.75 + r2() * 0.7]);
     }
     const trunkG = kit.geo(new T.CylinderGeometry(0.18, 0.28, 2.6, 6)); trunkG.translate(0, 1.3, 0);
-    const crownG = kit.geo(new T.IcosahedronGeometry(1.9, 0)); crownG.translate(0, 3.9, 0);
-    const tr = new T.InstancedMesh(trunkG, M('#5a3d26', { roughness: 0.9 }), pts.length), cr = new T.InstancedMesh(crownG, M('#ffffff', { roughness: 0.85, flatShading: true }), pts.length);
+    const crownG = kit.geo(tacGeometry(1.9, 2, lo ? 1 : 2).clone()); crownG.translate(0, 3.9, 0);
+    const tr = new T.InstancedMesh(trunkG, M('#5a3d26', { roughness: 0.9 }), pts.length), cr = new T.InstancedMesh(crownG, M('#ffffff', { roughness: 0.85 }), pts.length);
     const m4 = new T.Matrix4(), q = new T.Quaternion(), v = new T.Vector3(), sc = new T.Vector3(), c = new T.Color();
     pts.forEach(([x, z, k], i) => { v.set(x, 0, z); q.setFromAxisAngle(new T.Vector3(0, 1, 0), x * 1.7); sc.set(k, k * (0.9 + (i % 3) * 0.12), k); m4.compose(v, q, sc); tr.setMatrixAt(i, m4); cr.setMatrixAt(i, m4); cr.setColorAt(i, c.set(['#3f7a3a', '#4f8a3a', '#356b33', '#5c8f3e'][i % 4])); });
     tr.castShadow = false; cr.castShadow = false; surround.add(tr, cr);
