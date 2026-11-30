@@ -16,6 +16,8 @@ export interface TrackSpec {
   arp?: Inst; arpPattern?: number[]; lead?: Inst; leadBars?: number[]; leadOct?: number;
   pad?: number; bass?: number; perc?: 'darbuka' | 'dum' | 'none'; tef?: boolean;
   lpf?: number; rev?: number; swing?: number; gain?: number; density?: number; note?: string;
+  /** ana tema: çok-varyantlı modda da yalnız özgün sürüm çalar, süre dolunca susmaz (menü) */
+  tema?: boolean;
 }
 /** Çeşitlilik (müzik sıkıcı geri bildirimi): her parça birden çok VARYANT ile çalınır, kayıt gerekmez. `coklu.on` kapalıyken eski davranış. */
 export interface MusicCoklu { on: boolean; minSn: number; maxSn: number; araMin: number; araMax: number }
@@ -178,9 +180,12 @@ export function* renderTrackGen(id: string, T: TrackSpec, sr = SR_LOOP): Generat
 /** 16:52 user ("hep aynı şeyler çalıyor, atmosfere göre değişecekti"). SNT-10: candidate tracks for the game state, in
  *  order: event, place mapped to '' (silence: banka, hastane), weather, 'place.grup' ('iskele.gece'), place, then the
  *  base place of a sub-zone ('karsi.meydan' -> 'karsi.gece' / 'karsi'), then the phase list. [] means silence. */
+/** Ana menü ses yeri (boot: menü açıkken bölge bu olur; ambiyans 'iskele' tabanına düşer). */
+export const MENU_YER = 'iskele.menu';
 export function trackAdaylari(db: MusicDb, phase: string, weather: string, place: string, event: string | null): string[] {
   if (event && db.map.event && db.tracks[db.map.event]) return [db.map.event];
   const pm = db.map.place || {};
+  if (place === MENU_YER && db.tracks[pm[place] as string]) return [pm[place] as string];   // menü: hava ve evre ne olursa tek tema
   if (pm[place] === '') return [];
   const w = db.map.weather[weather]; if (w && db.tracks[w]) return [w];
   const grp = phase === 'sunset' ? 'aksam' : phase === 'night' ? 'gece' : 'gunduz';

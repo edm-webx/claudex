@@ -7,7 +7,7 @@
 // SNT-16: crowd liveliness with hysteresis opens the lowpass and lifts the level (calm = sparse, busy = present).
 // SNT-14: kis(v) pulls the music down while a live musician is near (1 = no pull).
 import type { Bank } from './index';
-import { trackAdaylari, canlilik, canlilikKatman, taban, VARYANT_SAYISI } from './music';
+import { trackAdaylari, canlilik, canlilikKatman, taban, VARYANT_SAYISI, MENU_YER } from './music';
 import { Canta } from '../../../content/ses/ambiyans';
 import { Rng, hashSeed } from './dsp';
 import type { Lofi, LofiPhase } from '../lofi';
@@ -31,7 +31,7 @@ export function createMusicPlayer(ac: AudioContext, out: AudioNode, bank: Bank):
   let endAt = 0, gapUntil = 0, gapT: ReturnType<typeof setInterval> | null = null;
   const recent: string[] = [];
   const draw = (base: string): string => {
-    if (!coklu) return base;
+    if (!coklu || bank.db.music.tracks[base]?.tema) return base;
     let v = 0; for (let i = 0; i < 8; i++) { v = rng.int(0, VARYANT_SAYISI - 1); if (!recent.includes(base + '~' + v)) break; }
     const k = v ? base + '~' + v : base; recent.push(k); if (recent.length > 10) recent.shift(); return k;
   };
@@ -85,7 +85,7 @@ export function createMusicPlayer(ac: AudioContext, out: AudioNode, bank: Bank):
     if (!on || !cfg) return;
     const t = ac.currentTime;
     if (cur) {
-      if (event || t < endAt) return;
+      if (event || place === MENU_YER || t < endAt) return;
       const rem = cur.dur - ((t - cur.t0) % cur.dur);
       if (rem > 2.2) return;
       const calm = 1 + (1 - intensity) * 0.6;

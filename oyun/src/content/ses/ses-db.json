@@ -3835,10 +3835,13 @@
     ],
     "ic.kafe": "kafe",
     "ic.kafeterya": "kafe",
-    "ic.kahvalti": "kafe",
+    "ic.kahvalti": "sofra",
     "ic.bistro": "bistro",
     "ic.lokanta": "bistro",
-    "ic.balik": "bistro",
+    "ic.balik": "sofra",
+    "ic.mutfak": "sofra",
+    "ic.avm": "avm",
+    "iskele.menu": "menu",
     "ic.banka": "",
     "ic.hastane": "",
     "ic.acil": "",
@@ -5731,6 +5734,178 @@
     "rev": 0.3,
     "gain": 0.4,
     "density": 0.55
+   },
+   "menu": {
+    "note": "Ana menü teması: Rast (Sol), saz arpejleri ve ince keman, hafif düm; gün batımı limanı, sıcak ve umutlu. Tek özgün sürüm (tema), arada susmaz.",
+    "tema": true,
+    "bpm": 84,
+    "root": "G3",
+    "scale": [
+     0,
+     2,
+     4,
+     5,
+     7,
+     9,
+     10
+    ],
+    "chords": [
+     [
+      0,
+      [
+       0,
+       4,
+       7
+      ]
+     ],
+     [
+      5,
+      [
+       0,
+       4,
+       7
+      ]
+     ],
+     [
+      7,
+      [
+       0,
+       4,
+       7,
+       10
+      ]
+     ],
+     [
+      0,
+      [
+       0,
+       4,
+       7
+      ]
+     ],
+     [
+      9,
+      [
+       0,
+       3,
+       7
+      ]
+     ],
+     [
+      5,
+      [
+       0,
+       4,
+       7
+      ]
+     ],
+     [
+      7,
+      [
+       0,
+       4,
+       7
+      ]
+     ],
+     [
+      0,
+      [
+       0,
+       4,
+       7
+      ]
+     ]
+    ],
+    "chordBars": 2,
+    "bars": 16,
+    "arp": "saz",
+    "lead": "keman",
+    "leadBars": [
+     2,
+     3,
+     6,
+     7,
+     10,
+     11,
+     14,
+     15
+    ],
+    "perc": "dum",
+    "pad": 0.1,
+    "bass": 0.16,
+    "lpf": 4800,
+    "rev": 0.36,
+    "gain": 0.5,
+    "density": 0.6
+   },
+   "sofra": {
+    "note": "Sabri'nin Sofrası: Nihavend'den Do'ya yumuşak geçiş, naylon gitar ve uzaktan klarnet; tabak, çatal, sohbet sesleri arasında mırıltı.",
+    "bpm": 78,
+    "root": "C4",
+    "scale": [
+     0,
+     2,
+     4,
+     5,
+     7,
+     9,
+     11
+    ],
+    "chords": [
+     [
+      0,
+      [
+       0,
+       4,
+       7,
+       11
+      ]
+     ],
+     [
+      5,
+      [
+       0,
+       4,
+       7,
+       11
+      ]
+     ],
+     [
+      9,
+      [
+       0,
+       3,
+       7,
+       10
+      ]
+     ],
+     [
+      7,
+      [
+       0,
+       4,
+       7,
+       10
+      ]
+     ]
+    ],
+    "chordBars": 2,
+    "bars": 12,
+    "arp": "nylon",
+    "lead": "klarnet",
+    "leadBars": [
+     6,
+     7,
+     10,
+     11
+    ],
+    "perc": "none",
+    "pad": 0.08,
+    "bass": 0.13,
+    "lpf": 3700,
+    "rev": 0.3,
+    "gain": 0.42,
+    "density": 0.5
    },
    "gece3": {
     "note": "Gece geç saat: ney ve müzik kutusu, çok yavaş, 02:00-03:00 için uzun gece havuzu.",

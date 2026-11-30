@@ -82,3 +82,36 @@ describe('MUZ-ic: iç mekan müziği ve oda tonları', () => {
     }
   });
 });
+
+describe('1.0 sürümü: menü, restoran, AVM müziği', () => {
+  it('menü yeri hava ve evreden bağımsız tek tema; tema varyantlanmaz', () => {
+    for (const ph of PHASES) for (const w of ['acik', 'saganak', 'kar', 'sis']) expect(trackAdaylari(music, ph, w, 'iskele.menu', null)).toEqual(['menu']);
+    expect(music.tracks.menu.tema).toBe(true);
+  });
+  it('restoran salonları ve mutfağı Sofra, AVM holü AVM parçası', () => {
+    for (const pl of ['ic.kahvalti', 'ic.balik', 'ic.mutfak']) expect(pickTrack(music, 'noon', 'acik', pl, null)).toBe('sofra');
+    expect(pickTrack(music, 'night', 'acik', 'ic.avm', null)).toBe('avm');
+  });
+  it('menü ve sofra: tam döngü, dikişsiz, tepe sınırlı, sonlu', () => {
+    for (const id of ['menu', 'sofra']) {
+      const T = music.tracks[id], b = renderTrack(id, T, 12000);
+      expect(Math.abs(b.length - Math.round((T.bars ?? 16) * 4 * 60 / T.bpm * 12000))).toBeLessThanOrEqual(1);
+      let mx = 0, pk = 0; for (let i = 1; i < b.length; i++) { mx = Math.max(mx, Math.abs(b[i] - b[i - 1])); pk = Math.max(pk, Math.abs(b[i])); }
+      expect(Math.abs(b[b.length - 1] - b[0])).toBeLessThanOrEqual(mx + 1e-6);
+      expect(pk).toBeLessThanOrEqual(0.7); expect(b.some(v => !Number.isFinite(v))).toBe(false);
+    }
+  });
+  it('karışım: hiçbir parçanın RMS seviyesi diğerlerinden çok farklı değil (±4 dB medyandan), ani gürlük sıçraması yok', () => {
+    const rms: Record<string, number> = {};
+    for (const [id, T] of Object.entries(music.tracks)) {
+      const b = renderTrack(id, T, 8000); let s = 0, pk = 0; for (const v of b) { s += v * v; pk = Math.max(pk, Math.abs(v)); }
+      rms[id] = Math.sqrt(s / b.length);
+      expect(pk, id + ' tepe').toBeLessThanOrEqual(0.75);
+      // en gürültülü 1 sn'lik pencere ortalamanın 3 katından yüksek değil (patlama yok)
+      const w = 8000; let wmax = 0; for (let i = 0; i + w <= b.length; i += w) { let e = 0; for (let j = i; j < i + w; j++) e += b[j] * b[j]; wmax = Math.max(wmax, Math.sqrt(e / w)); }
+      expect(wmax / rms[id], id + ' pencere').toBeLessThanOrEqual(3);
+    }
+    const sorted = Object.values(rms).sort((a, b) => a - b), med = sorted[sorted.length >> 1];
+    for (const [id, r] of Object.entries(rms)) expect(Math.abs(20 * Math.log10(r / med)), id + ' dB').toBeLessThanOrEqual(4);
+  });
+});
