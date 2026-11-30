@@ -87,9 +87,10 @@ export const COUNTER_BOARD = { ...COUNTER_BOARD_YEREL, z0: COUNTER_BOARD_YEREL.z
 /** product stack slot on the counter (index = product order): one even row on the board, a 2nd column behind it */
 export function counterSlot(L: StageLayout, pi: number, col: number): { x: number; z: number } {
   const d = L.counter.drop;
-  if (L.counter.span[0] === L.counter.span[1]) return { x: d.x + (pi - 2.5) * 0.24, z: d.z + (col ? -0.14 : 0.06) };   // stage 1 crate counter
+  // QA 2026-11-27: tezgâh 12'ye kadar dolar (3 sütun x 4); 3. sütun 2.'nin içine giriyordu: ikisinin arasına, yana kaydırılmış durur
+  if (L.counter.span[0] === L.counter.span[1]) return { x: d.x + (pi - 2.5) * 0.24 + (col >= 2 ? 0.1 : 0), z: d.z + (col >= 2 ? -0.04 : col ? -0.14 : 0.06) };   // stage 1 crate counter
   const w = (COUNTER_BOARD.x1 - COUNTER_BOARD.x0) / 6;
-  return { x: COUNTER_BOARD.x0 + w * (pi + 0.5), z: d.z + (col ? -0.16 : 0.08) };   // drop z -4.7 in the kiosk frame (the büfe moves at stage 6)
+  return { x: COUNTER_BOARD.x0 + w * (pi + 0.5) + (col >= 2 ? w * 0.38 : 0), z: d.z + (col >= 2 ? -0.04 : col ? -0.16 : 0.08) };   // drop z -4.7 in the kiosk frame (the büfe moves at stage 6)
 }
 /** where the brand plaque / medal case stand: stage 2+ off the serving area (glass case lid / east low wall), stage 1 on the crates */
 export function counterExtra(L: StageLayout, which: 'plaque' | 'vitrin'): { x: number; y: number; z: number } {

@@ -93,9 +93,10 @@ export function installQueue(K: Kernel, orderLeft: (c: { order: Order; got: Orde
   const tap = () => {
     const s = rt.slow; if (!s) return;
     const sl = K.slowSolution(s.link, s.station);
+    const ilk = !rt.slowCard;   // QA 2026-11-27: kart zaten açıkken her dokunuş yeni 'slowTap' olayı yazıyordu (koşu başına 900'e kadar)
     sol = sl as typeof sol; rt.slowCard = sl;
     S.tut.slowTapped = 1;
-    K.logEv('slowTap', { link: s.link });
+    if (ilk) K.logEv('slowTap', { link: s.link });
     K.openOverlay('solution', { title: sl.title, text: sl.text, cost: sl.cost });
   };
   K.acceptSolution = () => {

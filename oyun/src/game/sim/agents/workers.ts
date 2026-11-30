@@ -168,7 +168,7 @@ export function createWorkers(env: AgentEnv): WorkersSystem {
     const fx = traitFx(rt.w);
     rt.state = 'work'; rt.a.act = 'idle'; rt.a.mood = 'ok';
     if (bySabri) {
-      rt.boostT = 20; rt.boostX = 3; say(rt, LINES.workers.wake, 3); host.stat('wakes'); host.heroSay('Uyan bakalım!', 1.5);
+      rt.boostT = 8; rt.boostX = 1.5; say(rt, LINES.workers.wake, 3);   // QA 2026-11-27: 20 sn ×3 kusuru net bonusa çeviriyordu; artık kaybı ancak telafi eder host.stat('wakes'); host.heroSay('Uyan bakalım!', 1.5);
       if (!S.tut.rizaSleep) S.tut.rizaSleep = 1;
       emit('wake', { name: rt.w.name });
     } else { rt.boostT = 10; rt.boostX = 2; say(rt, 'Hah! Dinç uyandım.', 2); }
@@ -714,7 +714,7 @@ export function createWorkers(env: AgentEnv): WorkersSystem {
       }
       case 'sleep':
         a.act = 'sleep'; a.speed = 0;
-        if (near2(pl, a, 1.4)) wake(rt, S, true);
+        if (rt.t >= 3 && near2(pl, a, 1.4)) wake(rt, S, true);   // QA 2026-11-27: tezgâhtaki oyuncu uyumasına hiç fırsat vermiyordu (1900 sn'de 7-10 sn)
         else if (rt.t >= rt.sleepFor) wake(rt, S, false);
         break;
       case 'selfie':

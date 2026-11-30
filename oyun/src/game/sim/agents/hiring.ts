@@ -21,7 +21,7 @@ export interface JobCard {
   rarity: string; wageShare: number; price: number; look: Record<string, unknown>; about: string; legend?: string;
 }
 export interface BoardCard extends JobCard { wage: string; canHire: boolean; why: string }
-export interface BoardModel { candidates: BoardCard[]; emptyText: string; refreshIn: number; money: number; refreshCost: number }
+export interface BoardModel { candidates: BoardCard[]; emptyText: string; refreshIn: number; money: number; refreshCost: number | string }
 
 /** What the hire rules need to know about the kiosk (A answers). */
 export interface HiringHost {
@@ -120,7 +120,7 @@ export function boardModel(s: GameState, host: HiringHost, rng: Rng): BoardModel
       return { ...c, wage: '%' + Math.round(c.wageShare * 100) + ' pay', canHire: open && rich, why: !open ? roleWhy(s, host, c.role) : !rich ? 'Kasada ' + fmtMoney(c.price) + ' olmalı.' : '' };
     }),
     emptyText: ROLE_IDS.some((r) => roleOpen(s, host, r)) ? '' : 'Bütün kadrolar dolu. Yeni bir istasyon ya da masa açınca yeni ilanlar gelir.',
-    refreshIn: Math.max(0, Math.ceil(s.jobRefreshAt - s.playT)), money: host.money(), refreshCost: JOB_REFRESH_COST,
+    refreshIn: Math.max(0, Math.ceil(s.jobRefreshAt - s.playT)), money: host.money(), refreshCost: s.playT >= s.jobRefreshAt ? 'Bedava: bütün kartlar yenilenir' : JOB_REFRESH_COST,   // QA 2026-11-27: süre dolunca ilan bedava ama 250 ₺ yazıyordu
   };
 }
 /** Opening the board re-rolls it when the timer ran out. */
