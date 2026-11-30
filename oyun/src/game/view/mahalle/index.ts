@@ -19,6 +19,7 @@ import { santiyeKur, cit, duba, type Santiye } from '../world/santiye-kit';
 import { binaKur, type BinaSpec } from '../world/karsi-bina';
 import { SETLER } from '../../../content/santiye';
 import * as K from '../chars/v2/kit';
+import { agacBatch } from '../../../engine/prefab/agac-turleri';
 import type { Chars } from '../../../engine/api';
 
 export interface MahalleDeps { scene: T.Scene; hero: () => { x: number; z: number }; hour: () => number; night: () => number; chars: Chars | null; /** arsada süren yapımlar (sim/mulk view.plots, insa != null) */ insaatlar?: () => { id: string; x: number; z: number; rotY: number; p: number }[]; setSolid?: (r: { x0: number; x1: number; z0: number; z1: number }[]) => void }
@@ -123,7 +124,9 @@ function build(b: Batch, sign: (i: number, x: number, y: number, z: number, w: n
   for (const [x, z, ry] of [[249.0, 1.1, 0], [251.6, 1.1, 0], [244.9 + 0.5, -0.8, Math.PI / 2]] as const) { b.at(x, 0.14, z, ry); b.box(1.6, 0.07, 0.45, '#b07a48', 0, 0.45, 0); b.box(1.6, 0.4, 0.06, '#b07a48', 0, 0.72, -0.22); for (const s of [-1, 1]) b.box(0.07, 0.45, 0.45, '#3b3b3b', s * 0.72, 0.22, 0); b.pop(); }
   for (const [x, z] of [[250.0, 4.4], [258.4, 5.2], [271.0, 5.2], [262.0, 13.9], [276.0, 13.9]] as const) { b.cyl(0.22, 0.2, 0.75, '#2f6a3a', x, 0.52, z, { seg: 10 }); b.cyl(0.24, 0.24, 0.05, '#1f4a2a', x, 0.9, z, { seg: 10 }); }
   // ağaçlar (parkta ve kaldırım çukurlarında)
-  const agac = (x: number, z: number, s = 1) => { b.cyl(0.12 * s, 0.16 * s, 1.8 * s, '#6b4a2e', x, 0.9 * s + 0.14, z, { seg: 7 }); b.tac(1.3 * s, CIM_D, x, 2.5 * s + 0.14, z); b.tac(0.9 * s, '#86b65e', x + 0.5 * s, 3.0 * s + 0.14, z + 0.2 * s); sol(x - 0.25, x + 0.25, z - 0.25, z + 0.25); };
+  let ai = 0;   // 2026-11-30 ağaç çeşitliliği: ıhlamur, çınar, kestane, erguvan, zeytin, defne sırayla
+  const agac = (x: number, z: number, s = 1) => { b.at(0, 0.14, 0); agacBatch(b, (['ihlamur', 'cinar', 'kestane', 'erguvan', 'zeytin', 'defne'] as const)[ai % 6], x, z, s * 0.78, ai + 20); ai++; b.pop(); sol(x - 0.25, x + 0.25, z - 0.25, z + 0.25); };
+  for (const [x, z, t] of [[247.2, 4.6, 'gul'], [253.8, 4.7, 'ortanca'], [248.6, -3.4, 'lavanta'], [253.2, -3.8, 'gul'], [246.4, 1.6, 'ortanca'], [254.6, 0.6, 'lavanta']] as const) { b.at(0, 0.14, 0); agacBatch(b, t, x, z, 1, Math.round(x * 3 + z)); b.pop(); }   // park çalıları
   agac(245.6, 4.0); agac(255.3, 4.0, 0.9); agac(245.4, -0.2, 1.1); agac(250.4, -5.0, 1.2); agac(255.4, -1.2, 0.85);
   for (const x of [258, 264.5, 271, 277.6]) { b.box(1.0, 0.16, 1.0, TOPRAK, x + 3.3, 0.15, 4.4); agac(x + 3.3, 4.4, 0.8); }   // arsa önü kaldırım ağaçları (arsa sınırlarının arasında)
   for (const x of [248, 258.6, 269.4, 284.8]) { b.box(1.0, 0.16, 1.0, TOPRAK, x, 0.15, 13.9); }

@@ -36,8 +36,8 @@ export function createUzakOrman(kit: Kit, root: T.Group): UzakOrman {
   const crown = G(tacGeometry(1.9, 3, 1).clone()); crown.scale(1, 0.85, 1); crown.translate(0, 3.9, 0);
   const loCrown = G(tacGeometry(1.9, 3, 0).clone()); loCrown.scale(1, 0.85, 1); loCrown.translate(0, 3.9, 0);
   const mTrunk = kit.mat('#6b4a2e'), mCol = kit.mat('#ffffff'), mCol2 = kit.mat('#ffffff'), mLo = kit.mat('#ffffff'), mLoB = kit.mat('#ffffff');
-  const pines = ['#3f7a48', '#2f6e44', '#356c3e', '#2a6040', '#43804c'].map(c => new T.Color(c));
-  const broad = ['#5b9a4a', '#6aa84c', '#4d8f55', '#7aae4f', '#88b65a', '#5f9a3e'].map(c => new T.Color(c));
+  const pines = ['#3f7a48', '#2f6e44', '#356c3e', '#2a6040', '#43804c', '#2c5f4a', '#4a7f3e'].map(c => new T.Color(c));
+  const broad = ['#5b9a4a', '#6aa84c', '#4d8f55', '#7aae4f', '#88b65a', '#5f9a3e', '#a0a843', '#4a7f38', '#b5a640', '#3f7a3a'].map(c => new T.Color(c));   // kayın, meşe, kestane, gürgen tonları; birkaç sararmış ağaç
   const o = new T.Object3D(), tc = new T.Color();
 
   interface Hucre { cx: number; cz: number; hi: T.Object3D[]; lo: T.Object3D[] }
@@ -50,7 +50,7 @@ export function createUzakOrman(kit: Kit, root: T.Group): UzakOrman {
     const place = (arr: T.InstancedMesh[], i: number, k: number, pine: boolean) => {
       // zemin bandına yakın (yürünebilir kenar) ilk 2 m boş: kenar ağaçları bölge içinde zaten var
       const x = x0 + hx(k) * (x1 - x0), z = z0 + hz(k) * (z1 - z0);
-      o.position.set(x, 0, z); o.rotation.set(0, hv(k) * 6, 0); o.scale.setScalar((pine ? 0.85 : 0.9) + hv(k + 7) * 0.85); o.updateMatrix();
+      o.position.set(x, 0, z); o.rotation.set(0, hv(k) * 6, 0); { const sc = (pine ? 0.85 : 0.9) + hv(k + 7) * 0.85; o.scale.set(sc * (0.88 + hv(k + 13) * 0.24), sc * (0.82 + hv(k + 11) * 0.45), sc * (0.88 + hv(k + 17) * 0.24)); }   // boy ve genişlik farkı: tek tip siluet yok o.updateMatrix();
       for (const im of arr) im.setMatrixAt(i, o.matrix);
       return tc.copy((pine ? pines : broad)[Math.floor(hv(k + 9) * (pine ? pines : broad).length)]);
     };

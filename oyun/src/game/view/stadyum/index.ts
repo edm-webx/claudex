@@ -144,9 +144,10 @@ export function createStadyumView(d: StadyumViewDeps): StadyumView {
     const leafG = kit.geo(tacGeometry(1.3, 1, lo ? 1 : 2).clone());
     const tr = new T.InstancedMesh(trunkG, M('#5a3d26', { roughness: 0.9 }), TREES.length), lf = new T.InstancedMesh(leafG, M('#3f7a3a', { roughness: 0.85 }), TREES.length * 3);
     const m4 = new T.Matrix4(), q = new T.Quaternion(), v = new T.Vector3(), sc = new T.Vector3(), c = new T.Color();
+    const SIL: [number, number][] = [[1, 1], [0.78, 1.35], [1.25, 0.8], [1, 1.1], [0.85, 1.25]];   // siluet çeşitliliği: yuvarlak, oval-uzun, geniş-yassı
     TREES.forEach(([x, z], i) => {
       tr.setMatrixAt(i, m4.makeTranslation(x, 0, z));
-      for (let k = 0; k < 3; k++) { const a = i * 2.1 + k * 2.09, s = 0.8 + ((i * 7 + k * 3) % 5) * 0.09; v.set(x + Math.cos(a) * 0.55, 3.0 + k * 0.45, z + Math.sin(a) * 0.55); q.setFromEuler(new T.Euler(a, a * 0.7, 0)); sc.set(s, s * 0.9, s); lf.setMatrixAt(i * 3 + k, m4.compose(v, q, sc)); lf.setColorAt(i * 3 + k, c.set(['#3f7a3a', '#4f8a3a', '#356b33'][(i + k) % 3])); }
+      for (let k = 0; k < 3; k++) { const a = i * 2.1 + k * 2.09, s = 0.8 + ((i * 7 + k * 3) % 5) * 0.09; v.set(x + Math.cos(a) * 0.55, 3.0 + k * 0.45, z + Math.sin(a) * 0.55); q.setFromEuler(new T.Euler(a, a * 0.7, 0)); const sil = SIL[i % SIL.length]; sc.set(s * sil[0], s * 0.9 * sil[1], s * sil[0]); lf.setMatrixAt(i * 3 + k, m4.compose(v, q, sc)); lf.setColorAt(i * 3 + k, c.set(['#3f7a3a', '#4f8a3a', '#356b33', '#5c9440', '#7a9a3a'][(i * 2 + k) % 5])); }
     });
     tr.castShadow = true; lf.castShadow = true; root.add(tr, lf);
   }
@@ -168,7 +169,8 @@ export function createStadyumView(d: StadyumViewDeps): StadyumView {
     const crownG = kit.geo(tacGeometry(1.9, 2, lo ? 1 : 2).clone()); crownG.translate(0, 3.9, 0);
     const tr = new T.InstancedMesh(trunkG, M('#5a3d26', { roughness: 0.9 }), pts.length), cr = new T.InstancedMesh(crownG, M('#ffffff', { roughness: 0.85 }), pts.length);
     const m4 = new T.Matrix4(), q = new T.Quaternion(), v = new T.Vector3(), sc = new T.Vector3(), c = new T.Color();
-    pts.forEach(([x, z, k], i) => { v.set(x, 0, z); q.setFromAxisAngle(new T.Vector3(0, 1, 0), x * 1.7); sc.set(k, k * (0.9 + (i % 3) * 0.12), k); m4.compose(v, q, sc); tr.setMatrixAt(i, m4); cr.setMatrixAt(i, m4); cr.setColorAt(i, c.set(['#3f7a3a', '#4f8a3a', '#356b33', '#5c8f3e'][i % 4])); });
+    const SIL2: [number, number][] = [[1, 1], [0.7, 1.5], [1.3, 0.78], [1, 1.12], [0.82, 1.3], [1.15, 0.9]];
+    pts.forEach(([x, z, k], i) => { v.set(x, 0, z); q.setFromAxisAngle(new T.Vector3(0, 1, 0), x * 1.7); { const sil = SIL2[i % SIL2.length]; sc.set(k * sil[0], k * (0.9 + (i % 3) * 0.12) * sil[1], k * sil[0]); } m4.compose(v, q, sc); tr.setMatrixAt(i, m4); cr.setMatrixAt(i, m4); cr.setColorAt(i, c.set(['#3f7a3a', '#4f8a3a', '#356b33', '#5c8f3e', '#2f6b3a', '#7a9a3a', '#a0a843'][(i * 3) % 7])); });
     tr.castShadow = false; cr.castShadow = false; surround.add(tr, cr);
     // far skyline: apartment blocks with window rows (Istanbul hills feel), one instanced draw
     const facade = kit.canvas(64, 128, (g, w, h) => { g.fillStyle = '#e8e0d2'; g.fillRect(0, 0, w, h); for (let y = 6; y < h - 4; y += 11) { g.fillStyle = 'rgba(0,0,0,.06)'; g.fillRect(0, y + 8, w, 2); for (let x = 5; x < w - 4; x += 11) { g.fillStyle = (x * 7 + y * 3) % 5 ? '#5b6f86' : '#8aa0b6'; g.fillRect(x, y, 6, 7); } } });

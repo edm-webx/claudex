@@ -104,6 +104,7 @@ export function createPrefabs(deps: PrefabDeps): MotorPrefabSystem {
       case 'box': b.box(s[0], s[1], s[2], c, 0, 0, 0, { uv, r: 0 }); break;
       case 'cyl': b.cyl(s[0], s[2] || s[0], s[1], c, 0, 0, 0, { uv, seg: part.segments || 12 }); break;
       case 'sphere': b.sph(s[0], c, 0, 0, 0, { uv, ws: part.segments || 12, hs: Math.max(4, Math.round((part.segments || 12) * 0.66)) }); break;
+      case 'tac': b.tac(s[0], c, 0, 0, 0, { sy: s[1] || 1, d: part.segments || 1, sd: part.radius || 0 }); break;
       case 'capsule': b.cap(s[0], s[1], c, 0, 0, 0, o); break;
       case 'lathe': b.lathe(part.points || [[0, 0], [s[0], 0], [s[0], s[1]], [0, s[1]]], c, 0, 0, 0, { uv, seg: part.segments || 14 }); break;
       case 'plane': b.plane(s[0], s[2] || s[1], c, 0, 0, 0, { uv, rx: -Math.PI / 2 }); break;

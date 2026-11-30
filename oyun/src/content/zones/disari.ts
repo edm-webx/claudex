@@ -11,6 +11,7 @@
  */
 import type { ZoneDef, PrefabDef, PrefabPlacement, PartDef, Rect } from '../../engine/api';
 import { BAND, REGION_BY_ID, SIDE_SHOPS, SIGNS, ORMAN, type RegionId } from '../disari/martikoy';
+import { agacParts, type AgacTur } from '../../engine/prefab/agac-turleri';
 
 const WATER_Y = -1.05;
 const Z0 = BAND.z0, Z1 = BAND.z1;
@@ -22,6 +23,8 @@ const cyl = (rt: number, h: number, rb: number, x: number, y: number, z: number,
 const sph = (r: number, x: number, y: number, z: number, color: string, seg = 10): PartDef => ({ shape: 'sphere', size: [r, 0, 0], pos: [x, y, z], color, segments: seg });
 const plane = (w: number, d: number, y: number, color: string, name?: string): PartDef => ({ shape: 'plane', size: [w, 0, d], pos: [0, y, 0], color, name });
 const R = (w: number, d: number, ox = 0, oz = 0): Rect => ({ x0: ox - w / 2, x1: ox + w / 2, z0: oz - d / 2, z1: oz + d / 2 });
+/** 2026-11-30 ağaç/çalı türü prefab'ı (engine/prefab/agac-turleri): s boy, k tohum (ton farkı), r çarpışma kenarı (0 = yok) */
+const ag = (id: string, tur: AgacTur, s: number, k: number, r: number, inst = false): Def => ({ id, ...(inst ? { instanced: true } : {}), parts: agacParts(tur, s, k, inst ? 1 : 2), ...(r ? { colliders: [R(r, r)] } : {}) });
 
 function house(id: string, w: number, h: number, d: number, wall: string, roof: string, face: 1 | -1, extra: PartDef[] = []): Def {
   const fz = face * (d / 2 + 0.03);
@@ -81,9 +84,9 @@ export function disariPrefabs(): PrefabDef[] {
   for (let i = 0; i <= 4; i++) rail.push(box(0.09, 1.0, 0.09, -4 + i * 2, 0.5, 0, '#2f6f9a'));
   defs.push({ id: 'mk.rail', parts: rail });
   // trees, benches, hedges, pots
-  defs.push({ id: 'mk.tree', parts: [cyl(0.14, 1.6, 0.2, 0, 0.8, 0, '#7d5638', 7), sph(1.05, 0, 2.2, 0, '#6fae55', 9), sph(0.75, 0.45, 2.85, 0.2, '#86c266', 8)], colliders: [R(0.5, 0.5)] });
-  defs.push({ id: 'mk.tree.pine', parts: [cyl(0.12, 1.2, 0.16, 0, 0.6, 0, '#6b4a2e', 6), cyl(0, 2.6, 1.1, 0, 2.3, 0, '#3f8a5a', 8)], colliders: [R(0.5, 0.5)] });
-  defs.push({ id: 'mk.cinar', parts: [cyl(0.45, 3.0, 0.62, 0, 1.5, 0, '#8a6a4a', 9), sph(2.6, 0, 4.6, 0, '#5f9e48', 10), sph(1.9, 1.6, 5.4, 0.8, '#76b55a', 9), sph(1.7, -1.5, 5.0, -0.6, '#6aa94f', 9)], colliders: [R(1.4, 1.4)] });
+  defs.push(ag('mk.tree', 'ihlamur', 1.0, 1, 0.5), ag('mk.kestane', 'kestane', 1.0, 2, 0.6), ag('mk.erguvan', 'erguvan', 1.0, 3, 0.5), ag('mk.zeytin', 'zeytin', 1.0, 4, 0.6), ag('mk.servi', 'servi', 1.0, 5, 0.4), ag('mk.defne', 'defne', 1.0, 6, 0.5), ag('mk.kavak', 'kavak', 1.0, 7, 0.4));
+  defs.push(ag('mk.tree.pine', 'fistikcami', 0.8, 8, 0.5));
+  defs.push(ag('mk.cinar', 'cinar', 1.3, 9, 1.4));
   defs.push({ id: 'mk.bench', parts: [box(1.8, 0.08, 0.5, 0, 0.45, 0, '#b07a48'), box(1.8, 0.45, 0.08, 0, 0.72, -0.24, '#b07a48'), box(0.08, 0.45, 0.45, -0.8, 0.22, 0, '#3b3b3b'), box(0.08, 0.45, 0.45, 0.8, 0.22, 0, '#3b3b3b')], colliders: [R(1.8, 0.55)] });
   defs.push({ id: 'mk.hedgeZ', parts: [box(0.9, 1.1, 11, 0, 0.55, 0, '#5c9a48'), sph(0.35, 0, 1.15, -3, '#e78fb3', 6), sph(0.35, 0, 1.15, 2, '#ffd23f', 6)], colliders: [R(0.9, 11)] });
   defs.push({ id: 'mk.hedgeX', parts: [box(10, 1.0, 0.9, 0, 0.5, 0, '#5c9a48')], colliders: [R(10, 0.9)] });
@@ -226,8 +229,7 @@ export function disariPrefabs(): PrefabDef[] {
   yumusakYol('mk.trail.v', 2.4, 20, '#b39466', '#a38e5f', '#90a463', 0.024); yumusakYol('mk.trail.v9', 2.4, 9, '#b39466', '#a38e5f', '#90a463', 0.024); yumusakYol('mk.trail.v3', 2.2, 3, '#b39466', '#a38e5f', '#90a463', 0.024, false);
   yumusakYol('mk.orman.yol', ORMAN.yol.w, 3.4, '#a59a88', '#8f8a76', '#7f9a62', 0.022, false);
   // DNY-10 forest variety: every tree/rock/stump kind is instanced (one draw call per part material for the whole forest)
-  defs.push({ id: 'mk.birch', instanced: true, parts: [cyl(0.13, 3.4, 0.17, 0, 1.7, 0, '#ece8de', 8), box(0.3, 0.06, 0.3, 0, 1.0, 0, '#3b3530'), box(0.28, 0.05, 0.28, 0, 2.1, 0, '#3b3530'),
-    sph(1.15, 0, 3.9, 0, '#8fc25a', 8), sph(0.9, 0.6, 4.6, 0.3, '#a3cf68', 7), sph(0.85, -0.5, 4.4, -0.4, '#7cb34c', 7)], colliders: [R(0.6, 0.6)] });
+  defs.push(ag('mk.birch', 'hus', 1.0, 10, 0.6, true), ag('mk.kayin', 'gurgen', 1.45, 11, 1.1, true), ag('mk.kestane.o', 'kestane', 1.35, 12, 1.1, true));
   defs.push({ id: 'mk.kayin', instanced: true, parts: [cyl(0.36, 3.0, 0.5, 0, 1.5, 0, '#8a8478', 8), sph(2.4, 0, 4.6, 0, '#3e7a35', 10), sph(1.7, 1.5, 4.1, 0.8, '#4a8a3c', 9),
     sph(1.6, -1.4, 4.3, -0.6, '#356c2e', 9), sph(1.3, 0.3, 6.0, 0.2, '#58994a', 8)], colliders: [R(1.1, 1.1)] });
   defs.push({ id: 'mk.pine.b', instanced: true, parts: [cyl(0.14, 2.0, 0.2, 0, 1.0, 0, '#4f3624', 7), cyl(0, 2.8, 1.3, 0, 3.0, 0, '#25603b', 8), cyl(0, 2.3, 0.95, 0, 4.4, 0, '#2d6d43', 8),
@@ -250,9 +252,9 @@ export function disariPrefabs(): PrefabDef[] {
     sph(3.3, 0, 6.6, 0, '#3f7a32', 11), sph(2.4, 2.4, 6.0, 1.0, '#4d8b3c', 10), sph(2.4, -2.3, 6.2, -0.9, '#356a2b', 10), sph(2.0, 0.4, 8.4, -0.5, '#5d9d48', 9),
     ...[0, 1, 2, 3, 4].map(i => { const a = i * 1.257 + 0.3; return { shape: 'box' as const, size: [1.3, 0.22, 0.3] as [number, number, number], pos: [Math.cos(a) * 1.2, 0.1, Math.sin(a) * 1.2] as [number, number, number], rot: [0, -a, 0] as [number, number, number], color: '#5e4330' }; })],
     colliders: [R(2.4, 2.4)] });
-  defs.push({ id: 'mk.oak', instanced: true, parts: [cyl(0.32, 2.6, 0.45, 0, 1.3, 0, '#6b4a2e', 8), cyl(0.12, 1.2, 0.16, 0.5, 2.6, 0.2, '#6b4a2e', 6), sph(2.0, 0, 4.0, 0, '#4f8a3a', 10), sph(1.5, 1.2, 4.6, 0.6, '#5f9e48', 9), sph(1.4, -1.1, 4.3, -0.5, '#467f33', 9), sph(1.2, 0.2, 5.3, -0.8, '#6aa94f', 8)], colliders: [R(1.0, 1.0)] });
+  defs.push(ag('mk.oak', 'mese', 1.15, 13, 1.0, true), ag('mk.oak.b', 'mese', 1.0, 14, 0.9, true));
   defs.push({ id: 'mk.pine.tall', instanced: true, parts: [cyl(0.16, 2.2, 0.22, 0, 1.1, 0, '#5a3d26', 7), cyl(0, 2.4, 1.6, 0, 2.8, 0, '#2f6e44', 9), cyl(0, 2.1, 1.25, 0, 4.0, 0, '#3a7d4e', 9), cyl(0, 1.7, 0.85, 0, 5.1, 0, '#468a58', 8)], colliders: [R(0.7, 0.7)] });
-  defs.push({ id: 'mk.bush', parts: [sph(0.7, 0, 0.45, 0, '#4f8a3a', 8), sph(0.55, 0.6, 0.38, 0.2, '#5f9e48', 7), sph(0.5, -0.55, 0.35, -0.1, '#467f33', 7)] });
+  defs.push(ag('mk.bush', 'cali', 1, 15, 0), ag('mk.bush.gul', 'gul', 1.2, 16, 0), ag('mk.bush.ortanca', 'ortanca', 1.2, 17, 0), ag('mk.bush.lavanta', 'lavanta', 1.2, 18, 0));
   defs.push({ id: 'mk.rock', instanced: true, parts: [sph(0.7, 0, 0.25, 0, '#8d8a84', 6), sph(0.45, 0.6, 0.18, 0.3, '#a29e96', 6)], colliders: [R(1.2, 1.0)] });
   defs.push({ id: 'mk.log', parts: [{ shape: 'cyl', size: [0.28, 2.6, 0.3], pos: [0, 0.3, 0], rot: [0, 0, Math.PI / 2], color: '#7a5634', segments: 9 }, { shape: 'cyl', size: [0.22, 0.02, 0.22], pos: [1.31, 0.3, 0], rot: [0, 0, Math.PI / 2], color: '#d9b98a', segments: 9 }], colliders: [R(2.6, 0.6)] });
   defs.push({ id: 'mk.orman.cesme', parts: [box(2.6, 2.2, 0.9, 0, 1.1, 0, '#cfc6b2', 'stone'), box(2.9, 0.3, 1.1, 0, 2.35, 0, '#a89c84', 'cap'), cyl(0.3, 0.3, 0.3, 0, 2.7, 0, '#a89c84', 8),
@@ -315,7 +317,7 @@ export function sahilZone(): ZoneDef {
     P('luna', 'mk.lunapark', 185, 21.5), P('sinema', 'mk.sinema', 158, 21.2), P('olta', 'mk.oltaci', 152, 3.3),
   ];
   for (let x = 136; x <= 192; x += 8) props.push(P('rail' + x, 'mk.rail', x, 2.75));
-  [[137, 16], [143, 21], [149, 17.5], [168, 15.8], [171, 21.5], [177, 18], [193, 16.5], [134.5, 22]].forEach(([x, z], i) => props.push(P('tree' + i, i % 3 === 2 ? 'mk.tree.pine' : 'mk.tree', x, z)));
+  [[137, 16], [143, 21], [149, 17.5], [168, 15.8], [171, 21.5], [177, 18], [193, 16.5], [134.5, 22]].forEach(([x, z], i) => props.push(P('tree' + i, ['mk.tree', 'mk.erguvan', 'mk.tree.pine', 'mk.kestane', 'mk.defne', 'mk.zeytin', 'mk.tree.pine', 'mk.servi'][i % 8], x, z)));
   [[142, 10.4], [156, 10.4], [168, 10.4], [184, 10.4]].forEach(([x, z], i) => props.push(P('bench' + i, 'mk.bench', x, z, Math.PI)));
   for (let x = 140; x < 196; x += 14) props.push(P('lamp' + x, 'ts.lamp', x, 3.3));
   const paint = [
@@ -378,7 +380,7 @@ export function geceZone(): ZoneDef {
   const props: PrefabPlacement[] = [P('ground', 'mk.ground.night', mx, 9)];
   const kinds = ['a', 'b', 'c', 'd'];
   for (let i = 0; i < 6; i++) { props.push(P('sn' + i, 'mk.stall.' + kinds[i % 4], 350 + i * 7, 17.5, Math.PI)); props.push(P('ss' + i, 'mk.stall.' + kinds[(i + 2) % 4], 352 + i * 7, 0.5)); }
-  props.push(P('bulbs0', 'mk.bulbs', mx, 4.4), P('bulbs1', 'mk.bulbs', mx, 13.8), P('simit', 'mk.simitcart', 388, 9, Math.PI / 2), P('tree0', 'mk.tree', 346.5, 21), P('tree1', 'mk.tree', 389.5, 21));
+  props.push(P('bulbs0', 'mk.bulbs', mx, 4.4), P('bulbs1', 'mk.bulbs', mx, 13.8), P('simit', 'mk.simitcart', 388, 9, Math.PI / 2), P('tree0', 'mk.kestane', 346.5, 21), P('tree1', 'mk.erguvan', 389.5, 21));
   for (let x = 349; x < 392; x += 12) props.push(P('lamp' + x, 'ts.lamp', x, 22.5));
   return base('gece', -6, 24, props, frame(x0, x1), 'barinak', 'stadyum');
 }
@@ -450,7 +452,7 @@ export function ormanZone(): ZoneDef {
   O.pano.forEach((p, i) => props.push(P('pano' + i, 'mk.orman.pano', p.x, p.z)));
   O.yon.forEach((p, i) => props.push(P('yon' + i, 'mk.orman.yon', p.x, p.z)));
   O.bank.forEach((p, i) => props.push(P('bank' + i, 'mk.orman.bank', p.x, p.z)));
-  [[820, 20.5], [841, 0.2], [863, 21.0], [873, -4.6], [829, 19.6 + 1.4], [854, 21.4], [806.5, 15.4], [833, 13.8], [876.5, 1.2]].forEach(([x, z], i) => props.push(P('bush' + i, 'mk.bush', x, z)));
+  [[820, 20.5], [841, 0.2], [863, 21.0], [873, -4.6], [829, 19.6 + 1.4], [854, 21.4], [806.5, 15.4], [833, 13.8], [876.5, 1.2]].forEach(([x, z], i) => props.push(P('bush' + i, ['mk.bush', 'mk.bush.gul', 'mk.bush', 'mk.bush.lavanta', 'mk.bush.gul'][i % 5], x, z)));
   [[836.5, 21.6], [862.4, 4.2], [813, 20.8], [878, -2.4 + 6.6], [824.6, 13.4], [843.6, 1.4]].forEach(([x, z], i) => props.push(P('stump' + i, 'mk.stump', x, z)));
   // trees: keep clear of trails, cross paths, the bus bay and every placed thing
   const busy: [number, number, number][] = props.filter(p => !/^(ground|trail|tv|yol)/.test(p.id)).map(p => [p.pos.x, p.pos.z, p.prefab === 'mk.orman.anit' ? 3.6 : p.prefab === 'mk.orman.gol' ? 5.2 : 1.3]);
@@ -458,9 +460,9 @@ export function ormanZone(): ZoneDef {
   const free = (x: number, z: number, r: number) => x > x0 + 1.2 && x < x1 - 1.2
     && O.trailsZ.every(t => Math.abs(z - t) > 2.3) && O.cross.every(([cx, za, zb]) => Math.abs(x - cx) > 1.9 || z < za - 1 || z > zb + 1)
     && !(x < O.yol.x + O.yol.w / 2 + r && Math.abs(z - O.yol.z) < 1.7 + r) && busy.every(([bx, bz, br]) => Math.hypot(x - bx, z - bz) > br + r);
-  const kinds = ['mk.pine.tall', 'mk.pine.tall', 'mk.oak', 'mk.kayin', 'mk.birch', 'mk.pine.b', 'mk.oak', 'mk.birch', 'mk.pine.tall', 'mk.kayin'];
+  const kinds = ['mk.pine.tall', 'mk.pine.tall', 'mk.oak', 'mk.kayin', 'mk.birch', 'mk.pine.b', 'mk.oak.b', 'mk.kestane.o', 'mk.pine.tall', 'mk.kayin', 'mk.oak', 'mk.birch', 'mk.pine.b', 'mk.kestane.o'];
   let n = 0;
-  const tree = (x: number, z: number, k: number) => { const kind = kinds[Math.floor(oh(k + 7) * kinds.length)], r = kind === 'mk.kayin' ? 1.4 : 1.0; if (!free(x, z, r)) return; props.push(P('t' + n++, kind, x, z, oh(k + 9) * 6.28)); busy.push([x, z, r + 0.25]); };
+  const tree = (x: number, z: number, k: number) => { const kind = kinds[Math.floor(oh(k + 7) * kinds.length)], r = kind === 'mk.kayin' || kind === 'mk.kestane.o' ? 1.4 : 1.0; if (!free(x, z, r)) return; props.push(P('t' + n++, kind, x, z, oh(k + 9) * 6.28)); busy.push([x, z, r + 0.25]); };
   // two staggered edge rows north and south (south rows open for the kamp and gölet clearings), then the inner scatter
   for (let i = 0; i < 34; i++) { const x = x0 + 1.6 + i * 2.35 + oh(i + 1) * 1.2; tree(x, 22.4 + oh(i + 3) * 2.0, i); tree(x + 1.1, 25.2 + oh(i + 5) * 2.4, i + 100); }
   for (let i = 0; i < 34; i++) { const x = x0 + 1.4 + i * 2.35 + oh(i + 11) * 1.2; tree(x, -5.6 - oh(i + 13) * 1.6, i + 200); tree(x + 1.1, -8.0 - oh(i + 15) * 1.6, i + 300); }

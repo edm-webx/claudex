@@ -12,6 +12,7 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { parkYer, parkFener, PARK_KEMER, type ParkYer } from '../../../content/prefabs/iskele/layout';
 import { Batch } from '../../../engine/prefab/batch';
+import { agacBatch } from '../../../engine/prefab/agac-turleri';
 import { bench } from '../../../content/prefabs/iskele/pier';
 
 export interface ParkDeps { root: () => T.Object3D | null; hero?: () => { x: number; z: number }; stage?: () => number }
@@ -78,12 +79,11 @@ function buildPark(Y: ParkYer): { g: T.Group; mats: T.Material[]; geos: T.Buffer
   add(new T.CylinderGeometry(0.13, 0.11, 0.05, 12), br, hx - 0.38, y + 1.5, hz + 0.42);   // hat in hand
   add(new T.CylinderGeometry(0.06, 0.07, 0.1, 8), br, hx, y + 1.92, hz);             // neck
   add(new T.SphereGeometry(0.13, 12, 10), br, hx, y + 2.07, hz);                     // head
-  // plane trees in the four outer corners
-  const trunk = M('#7a5a3e'), leaf = [M('#3f7a34'), M('#4f8f3a')];
-  for (const [x, z] of PARK_AGAC) { add(new T.CylinderGeometry(0.12, 0.17, 2.4, 8), trunk, x, Y0 + 1.2, z); add(new T.SphereGeometry(1.0, 10, 8), leaf[0], x, Y0 + 2.9, z); add(new T.SphereGeometry(0.72, 10, 8), leaf[1], x + 0.35, Y0 + 3.45, z - 0.2); }
   /* benches (same model as the pier benches) and, from the restaurant stage, the entrance arch + lanterns: all vertex-coloured
      boxes in ONE Batch mesh (PRF: a single draw call however many pieces the arch has) */
   const bb = new Batch(); for (const bn of Y.bank) bench(bb, bn.pos.x, bn.pos.z, bn.rotY);
+  // 2026-11-30 ağaç çeşitliliği: çınar, erguvan, kestane, ıhlamur (engine/prefab/agac-turleri)
+  PARK_AGAC.forEach(([x, z], i) => { bb.at(0, Y0, 0); agacBatch(bb, (['cinar', 'erguvan', 'kestane', 'ihlamur'] as const)[i % 4], x, z, 0.62, i + 1); bb.pop(); });
   if (Y.on) {
     /* entrance arch on the promenade side: four rusticated stone piers on plinths, a round arch over the middle walkway, flat
        lintels over the side gates, a cornice with the name plate, bronze lanterns on the outer piers; four lanterns on the plaza */

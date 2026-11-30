@@ -4,6 +4,8 @@
  */
 import * as T from 'three';
 import { loadGlb, fitClone } from './glb';
+import { Batch } from '../../../engine/prefab/batch';
+import { agacBatch } from '../../../engine/prefab/agac-turleri';
 import { KARSI_TREES } from '../../../content/zones/karsi';
 
 export interface KarsiLookDeps { root: () => T.Object3D | null }
@@ -31,9 +33,10 @@ export function createKarsiLook(d: KarsiLookDeps): KarsiLookView {
       const swap = Math.abs(yaw) > 1;     // yawed models swap their footprint axes
       const g = fitClone(src, swap ? dd : w, swap ? w : dd, h, yaw, tint); g.position.set(x, 0.12, z); holder.add(g);
     });
-    // Kenney nature-kit trees on the collider stubs (vertex colours, a few species)
-    const SP = ['dogal/tree_oak_dark', 'dogal/tree_detailed', 'dogal/tree_pineTallB_detailed', 'dogal/tree_simple'];
-    KARSI_TREES.forEach(async ([x, z], i) => { const src = await loadGlb(SP[i % SP.length]); if (!src) return; const s = 0.85 + (i * 37 % 10) / 28; const g = fitClone(src, 3.4 * s, 3.4 * s, (i % 4 === 2 ? 6.2 : 4.8) * s, i * 1.3); g.position.set(x, 0.05, z); holder.add(g); });
+    // 2026-11-30 tür çeşitliliği: Kenney ağaçları yerine çınar, kestane, ıhlamur, erguvan, zeytin, fıstık çamı, servi (agac-turleri), tek Batch
+    { const bt = new Batch(), TUR = ['cinar', 'kestane', 'ihlamur', 'erguvan', 'zeytin', 'fistikcami', 'servi', 'defne'] as const;
+      KARSI_TREES.forEach(([x, z], i) => { bt.at(0, 0.05, 0); agacBatch(bt, TUR[(i * 3) % TUR.length], x, z, 0.8 + (i * 37 % 10) / 40, i + 30); bt.pop(); });
+      const m = bt.mesh(new T.MeshLambertMaterial({ vertexColors: true }), true, true); holder.add(m); }
     // parked ambulances (lot x 32.4..38.4, z 50.2..56.9)
     [33.9, 36.9].forEach(async (x, i) => { const src = await loadGlb('auto/ambulance'); if (!src) return; const g = fitClone(src, 2.1, 4.6, undefined, i ? 0.15 : -0.1); g.position.set(x, 0.07, 53.55); holder.add(g); });
   };
