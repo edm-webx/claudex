@@ -76,7 +76,9 @@ export function createAgentsView(deps: AgentsViewDeps): AgentsView {
   const { chars } = deps;
   const rows = new Map<number, Row>();
   let flock: ReturnType<MotorChars['makeFlock']> | null = null;
-  let pigeons: (ReturnType<MotorChars['makePigeons']> & { scatter?: (x: number, z: number, r?: number) => void }) | null = null;
+  type KusSurusu = ReturnType<MotorChars['makePigeons']> & { scatter?: (x: number, z: number, r?: number) => void };
+  let pigeons: KusSurusu | null = null;
+  let sparrows: KusSurusu | null = null, crows: KusSurusu | null = null;   // 2026-11-30: serçe ve karga, güvercinle aynı alanı paylaşır (kendi boyu, yürüyüşü, ürkme mesafesi)
   let frame = 0;
   let tierKey = '';
 
@@ -117,13 +119,18 @@ export function createAgentsView(deps: AgentsViewDeps): AgentsView {
       const agents = deps.agents();
       // GRS-17: the far flock / pigeons take their counts from the tier when built: rebuild them on a tier change
       const tn = deps.quality.current().name;
-      if (tierKey && tn !== tierKey) { flock?.dispose(); pigeons?.dispose(); flock = null; pigeons = null; }
+      if (tierKey && tn !== tierKey) { flock?.dispose(); pigeons?.dispose(); sparrows?.dispose(); crows?.dispose(); flock = null; pigeons = null; sparrows = null; crows = null; }
       tierKey = tn;
       if (!flock) {
         try { flock = chars.makeFlock({ center: { x: 0, y: FLOCK.y, z: FLOCK.z }, radius: FLOCK.radius }); } catch { flock = null; }
       }
       if (!pigeons && agents) {
-        try { const p = agents.pigeons(); pigeons = chars.makePigeons({ area: { x0: p.x0, x1: p.x1, z0: p.z0, z1: p.z1, center: { x: p.cx, y: 0, z: p.cz }, radius: p.radius } }) as unknown as typeof pigeons; } catch { pigeons = null; }
+        try { const p = agents.pigeons(); pigeons = chars.makePigeons({ area: { x0: p.x0, x1: p.x1, z0: p.z0, z1: p.z1, center: { x: p.cx, y: 0, z: p.cz }, radius: p.radius } }) as unknown as KusSurusu; } catch { pigeons = null; }
+        try {
+          const p = agents.pigeons(), area = { x0: p.x0, x1: p.x1, z0: p.z0, z1: p.z1, center: { x: p.cx, y: 0, z: p.cz }, radius: p.radius }, n = deps.quality.current().pigeons;
+          sparrows = chars.makePigeons({ area, count: Math.max(4, Math.round(n * 0.7)), kind: 'sparrow' }) as unknown as KusSurusu;
+          crows = chars.makePigeons({ area, count: Math.max(2, Math.round(n * 0.2)), kind: 'crow' }) as unknown as KusSurusu;
+        } catch { sparrows = null; crows = null; }
       }
       ensure(agents);
       const gullsNear = deps.quality.current().gullsNear;
@@ -164,8 +171,9 @@ export function createAgentsView(deps: AgentsViewDeps): AgentsView {
       if (pigeons) {
         pigeons.update(dt);
         const p = deps.player();
-        if (p.moving && frame++ % 6 === 0 && pigeons.scatter) pigeons.scatter(p.x, p.z);
+        if (p.moving && frame++ % 6 === 0) { pigeons.scatter?.(p.x, p.z); sparrows?.scatter?.(p.x, p.z); crows?.scatter?.(p.x, p.z); }
       }
+      sparrows?.update(dt); crows?.update(dt);
     },
     headPos(id, out) {
       const r = rows.get(id); if (!r) return false;
@@ -178,7 +186,7 @@ export function createAgentsView(deps: AgentsViewDeps): AgentsView {
     dispose() {
       for (const r of rows.values()) r.h.dispose();
       rows.clear();
-      flock?.dispose(); pigeons?.dispose(); flock = null; pigeons = null;
+      flock?.dispose(); pigeons?.dispose(); sparrows?.dispose(); crows?.dispose(); flock = null; pigeons = null; sparrows = null; crows = null;
     },
   };
   return view;

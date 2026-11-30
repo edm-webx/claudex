@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#9bb08a}</style></head><body>
+<script type="module">
+import * as T from 'three';
+import { makeGeyik, makeTavsan, makeSincap, makeTilki, makeKirpi, makeKurbaga, makeOrdek } from '/src/game/view/fauna/hayvan-kit.ts';
+const q = new URLSearchParams(location.search), view = q.get('view') || 'side', act = q.get('act') || '';
+const W = 1400, H = 700, r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); document.body.appendChild(r.domElement); r.shadowMap.enabled = true;
+const s = new T.Scene(); s.background = new T.Color('#a9c3d6'); s.add(new T.HemisphereLight('#ffffff', '#6b8a50', 1.1)); const d = new T.DirectionalLight('#fff4dc', 1.6); d.position.set(4, 8, 5); d.castShadow = true; s.add(d);
+const g = new T.Mesh(new T.PlaneGeometry(40, 20), new T.MeshLambertMaterial({ color: '#6fa04a' })); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; s.add(g);
+const list = [['erkek', () => makeGeyik('erkek', 1), 'graze'], ['disi', () => makeGeyik('disi', 2), 'alert'], ['yavru', () => makeGeyik('yavru', 3), 'stand'], ['tavsan', () => makeTavsan(1), 'alert'], ['sincap', () => makeSincap(1), 'eat'], ['tilki', () => makeTilki(1), 'stand'], ['kirpi', () => makeKirpi(1), 'walk'], ['kurbaga', () => makeKurbaga(1), 'sit'], ['ordek', () => makeOrdek(true, 1), 'swim'], ['ordekd', () => makeOrdek(false, 1), 'swim']];
+const sel = q.get('only'); const items = [];
+let x = sel ? 0 : -7; for (const [name, mk, a0] of list) { if (sel && !sel.split(',').includes(name)) continue; const f = mk(); f.root.position.x = x; x += (name.startsWith('erkek') || name.startsWith('disi') ? 2.4 : name === 'yavru' ? 1.6 : 0.6); f.root.rotation.y = view === 'side' ? Math.PI / 2 : 0.6; s.add(f.root); items.push([f, act || a0, name]); }
+const run = (act === 'run' || act === 'walk');
+const cam = new T.PerspectiveCamera(30, W / H, 0.1, 100);
+const focus = q.get('focus') ? Number(q.get('focus')) : null;
+function frame(time) { for (const [f, a] of items) { const sp = a === 'run' ? 3 : a === 'walk' ? 0.8 : (a === 'hop' ? ((time * 1.3) % 1) : 0); f.update(0.05, { act: a, speed: sp, look: 0.5 }); } }
+window.__shot = async (t, cx, cy, cz, tx, ty, tz) => { for (let i = 0; i < 80; i++) frame(i * 0.05 + t); cam.position.set(cx, cy, cz); cam.lookAt(tx, ty, tz); cam.updateProjectionMatrix(); r.render(s, cam); return true; };
+window.__ready = true;
+</script></body></html>
