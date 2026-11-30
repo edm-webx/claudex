@@ -12,7 +12,7 @@ export type UVRect = [number, number, number, number];
 export interface PrimOpts {
   rx?: number; ry?: number; rz?: number; sx?: number; sy?: number; sz?: number;
   r?: number; s?: number; seg?: number; open?: boolean; ws?: number; hs?: number; tl?: number; d?: number;
-  rs?: number; ts?: number; arc?: number; uv?: UVRect | null; world?: number; tint?: string;
+  rs?: number; ts?: number; arc?: number; uv?: UVRect | null; world?: number; tint?: string; mulc?: boolean; sd?: number;
 }
 export type ColorLike = string | T.Color | null | undefined;
 
@@ -73,7 +73,7 @@ export class Batch {
       _v.fromBufferAttribute(P as T.BufferAttribute, k).applyMatrix4(M); this.p.push(_v.x, _v.y, _v.z);
       if (N) _w.fromBufferAttribute(N as T.BufferAttribute, k).applyMatrix3(_n3).normalize(); else _w.set(0, 1, 0);
       this.n.push(_w.x, _w.y, _w.z);
-      if (cl) this.c.push(cl.r, cl.g, cl.b); else if (CC) this.c.push(CC.getX(k), CC.getY(k), CC.getZ(k)); else this.c.push(1, 1, 1);
+      if (cl && o && o.mulc && CC) this.c.push(cl.r * CC.getX(k), cl.g * CC.getY(k), cl.b * CC.getZ(k)); else if (cl) this.c.push(cl.r, cl.g, cl.b); else if (CC) this.c.push(CC.getX(k), CC.getY(k), CC.getZ(k)); else this.c.push(1, 1, 1);
       if (rect && U) this.u.push(rect[0] + U.getX(k) * (rect[2] - rect[0]), rect[1] + U.getY(k) * (rect[3] - rect[1]));
       else if (world) {
         const ax = Math.abs(_w.x), ay = Math.abs(_w.y), az = Math.abs(_w.z);
@@ -108,7 +108,7 @@ export class Batch {
   }
   ico(r: number, c: ColorLike, x: number, y: number, z: number, o: PrimOpts = {}): this { const g = geoc(`I${r.toFixed(3)}|${o.d || 1}`, () => new T.IcosahedronGeometry(r, o.d || 1)); return this.add(g, c, this.M(x, y, z, o), o); }
   /** yumuşak ağaç tacı (engine/prefab/tac): radyal normal, topaklı siluet; seed konumdan 4 varyant */
-  tac(r: number, c: ColorLike, x: number, y: number, z: number, o: PrimOpts = {}): this { const sd = Math.abs(Math.round(x * 7 + z * 3)) % 4, g = geoc(`TC${r.toFixed(3)}|${sd}`, () => tacGeometry(r, sd, 2).clone()); return this.add(g, c, this.M(x, y, z, o), o); }
+  tac(r: number, c: ColorLike, x: number, y: number, z: number, o: PrimOpts = {}): this { const sd = o.sd != null ? o.sd : Math.abs(Math.round(x * 7 + z * 3)) % 4, d = o.d || 2, g = geoc(`TC${r.toFixed(3)}|${sd}|${d}`, () => tacGeometry(r, sd, d).clone()); return this.add(g, c, this.M(x, y, z, o), { ...o, mulc: true }); }
   cone(r: number, h: number, c: ColorLike, x: number, y: number, z: number, o: PrimOpts = {}): this { const seg = o.seg || 12, arc = o.arc ?? TAU; const g = geoc(`K${r.toFixed(3)}|${h.toFixed(3)}|${seg}${arc < TAU ? '|' + arc.toFixed(4) : ''}`, () => new T.ConeGeometry(r, h, seg, 1, false, 0, arc)); return this.add(g, c, this.M(x, y, z, o), o); }
   tor(R0: number, r: number, c: ColorLike, x: number, y: number, z: number, o: PrimOpts = {}): this { const rs = o.rs || 8, ts = o.ts || 20, arc = o.arc || TAU; const g = geoc(`T${R0.toFixed(3)}|${r.toFixed(3)}|${rs}|${ts}|${arc.toFixed(3)}`, () => new T.TorusGeometry(R0, r, rs, ts, arc)); return this.add(g, c, this.M(x, y, z, o), o); }
   lathe(pts: [number, number][], c: ColorLike, x: number, y: number, z: number, o: PrimOpts = {}): this { const seg = o.seg || 14; const key = 'L' + seg + pts.map(p => p[0].toFixed(3) + ',' + p[1].toFixed(3)).join(';'); const g = geoc(key, () => new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), seg)); return this.add(g, c, this.M(x, y, z, o), o); }

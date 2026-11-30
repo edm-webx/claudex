@@ -12,7 +12,7 @@ const STAGE = Number(process.env.STAGE || 3), HOUR = process.env.HOUR || '12';
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
 const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.text().slice(0, 300)); });
-await p.goto(`http://127.0.0.1:${srv.address().port}/?fresh=1&noloop&tier=dengeli&seed=3&stage=${STAGE}`);
+await p.goto(`http://127.0.0.1:${srv.address().port}/?fresh=1&noloop&tier=${process.env.TIER||'dengeli'}&seed=3&stage=${STAGE}`);
 await p.waitForFunction(() => window.__marti?.ready?.(), null, { timeout: 90000 });
 await p.evaluate(() => window.__marti.play('sabri')); await p.evaluate(() => window.__marti.renderFrames(2, 0.1));
 await kulisKapat(p, 'Deneme');
@@ -31,6 +31,7 @@ const SPOTS = {
   gir: [806, 10, 806, 10, -1, 0, 0], yol: [828, 10, 828, 10, -1, 0, 0], genis: [828, 10, 832, 8, 2.5, 0, 0.3], kamp: [822, 3, 822, 3, -1, 0, 0], golet: [868, 10, 868, 10, -1, 0, 0],
   mangal: [838, 17, 838, 17, -1, 0, 0], kenar: [785, 10, 785, 10, -1, 0, 0], kenarSag: [895, 10, 895, 10, -1, 0, 0], kuzey: [830, -6, 830, -6, -1, 0, 0], guney: [830, 26, 830, 26, -1, 0, 0],
 };
+Object.assign(SPOTS, JSON.parse(process.env.SPOTS || '{}'));   // SPOTS='{"ad":[x,z,cx,cz,zoom,yaw,tilt]}'
 if (process.env.PROBE) { await p.waitForTimeout(500); console.log(JSON.stringify(await p.evaluate(process.env.PROBE), null, 0)); }
 const ids = (process.argv[3] || Object.keys(SPOTS).join(',')).split(',');
 for (const id of ids) {
@@ -38,7 +39,7 @@ for (const id of ids) {
   const [x, z, cx, cz, zr, yi, tilt] = s;
   try {
     await p.evaluate(([x, z, cx, cz, zr, yi, tilt]) => { const M = window.__marti; M.teleport(x, z); for (let k = 0; k < 6; k++) { M.step(0.5); M.renderFrames(3, 0.1); } M.camera(zr < 0 ? { x: cx, z: cz } : { x: cx, z: cz, zoomRaw: zr, yaw: yi * Math.PI / 2, tilt }); for (let k = 0; k < 16; k++) { M.step(0.1); M.renderFrames(2, 0.1); } }, [x, z, cx, cz, zr, yi, tilt]);
-    await p.waitForTimeout(250); await p.screenshot({ path: join(out, `${HOUR}-${id}.png`), timeout: 300000 }); console.log('ok', id);
+    await p.waitForTimeout(250); await p.screenshot({ path: join(out, `${HOUR}-${id}.png`), timeout: 300000 }); console.log('ok', id); if (process.env.PROBE2) console.log(JSON.stringify(await p.evaluate(process.env.PROBE2)));
   } catch (e) { console.log('ERR', id, e.message.slice(0, 200)); }
 }
 writeFileSync(join(out, `hatalar-${HOUR}.txt`), errs.join('\n'));

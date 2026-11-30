@@ -1,0 +1,4 @@
+- Park/okul/mahalle ağaçları hep "gövde + 2-4 yeşil top". Orman prefab'ları (mk.oak, kayin, birch) küre yığını.
+- hava-look mevsim taçları (crownSpots) hiç doldurulmuyor (ölü kod), dokunulmadı.
+- Bu ortamda (SwiftShader) orman zemini ve ağaçları çizilmiyor ("useProgram: program not valid", önce/sonra aynı, taban dalda da). Orman için tür vitrini (tests/browser/agac-vitrin.mjs) ve prefab sayımı kullanıldı; PC'de gerçek GPU'da bakılmalı.
+- bitki-bocek.ts yalnız karşı yaka çimine bağlıydı; Alan (aday, evler, su) ile orman ve mahalleye genelleştirildi.

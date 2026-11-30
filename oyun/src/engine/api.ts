@@ -485,10 +485,10 @@ export interface DressDeps { platform: Platform; noart: boolean; baseUrl?: strin
 
 // ───────────────────────────── prefab (B) ─────────────────────────────
 
-export type PartShape = 'roundBox' | 'box' | 'cyl' | 'sphere' | 'capsule' | 'lathe' | 'extrude' | 'plane' | 'slot';
+export type PartShape = 'roundBox' | 'box' | 'cyl' | 'sphere' | 'capsule' | 'lathe' | 'extrude' | 'plane' | 'slot' | 'tac';
 export interface PartDef {
   shape: PartShape;
-  size: [number, number, number];     // roundBox/box: w,h,d; cyl: rTop,h,rBottom; sphere: r,-,-; capsule: r,len,-; plane: w,-,d
+  size: [number, number, number];     // roundBox/box: w,h,d; cyl: rTop,h,rBottom; sphere: r,-,-; tac (yumuşak ağaç tacı): r, dikey çarpan, -; segments = ayrıntı (1..2), radius = tohum; capsule: r,len,-; plane: w,-,d
   pos?: [number, number, number];
   rot?: [number, number, number];
   color?: string;                      // vertex colour (shared Lambert material)

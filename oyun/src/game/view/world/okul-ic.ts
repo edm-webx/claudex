@@ -9,6 +9,7 @@
  */
 import * as T from 'three';
 import { Batch, mtx } from '../../../engine/prefab/batch';
+import { agacBatch } from '../../../engine/prefab/agac-turleri';
 import { OKUL, KOR, HOL, GIRIS_KAPI, SINIR, CIT_KAPI, OKUL_DEKOR, KOR_DEKOR, BASKET, PARK, SEKSEK, OKUL_ODALAR, okulIcinde, okulBinada, okulProgram } from '../../../content/okul-ic';
 
 export interface OkulIcDeps { root: () => T.Object3D | null; hero: () => { x: number; z: number }; saat: () => number; night: () => number; camera?: () => T.Camera }
@@ -36,10 +37,7 @@ function bayrakTex(): T.CanvasTexture {
     const sx = cx + G * 0.29, r = G * 0.125; g.fillStyle = '#fff'; g.beginPath(); for (let k = 0; k < 10; k++) { const a = Math.PI + k * Math.PI / 5, rr = k % 2 ? r * 0.382 : r; g.lineTo(sx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } g.closePath(); g.fill();
   }, 256);
 }
-const agac = (b: Batch, x: number, z: number, s = 1, ton = 0) => {
-  const C = [['#4f8a4a', '#5f9a52', '#3f7a3a'], ['#5a9a4a', '#6aaa55', '#4a8a3f']][ton % 2];
-  b.cyl(0.13 * s, 0.19 * s, 2.3 * s, '#6b4a2a', x, 1.15 * s, z, { seg: 7 }); b.tac(1.35 * s, C[0], x, 2.8 * s, z); b.tac(0.95 * s, C[1], x + 0.55 * s, 3.4 * s, z - 0.2 * s); b.tac(0.85 * s, C[2], x - 0.5 * s, 3.3 * s, z + 0.35 * s);
-};
+const agac = (b: Batch, x: number, z: number, s = 1, ton = 0) => agacBatch(b, (['cinar', 'kestane', 'ihlamur', 'mese', 'erguvan', 'fistikcami'] as const)[Math.abs(ton) % 6], x, z, s * 0.8, Math.abs(ton) + 3);   // 2026-11-30 tür çeşitliliği
 const bank = (b: Batch, x: number, z: number, w: number, ry: number) => {
   b.push(mtx(x, 0, z, 0, ry * HP, 0));
   for (let i = 0; i < 3; i++) b.box(w, 0.04, 0.12, '#b8875a', 0, 0.45, -0.18 + i * 0.14); for (let i = 0; i < 2; i++) b.box(w, 0.1, 0.035, '#b8875a', 0, 0.65 + i * 0.14, -0.27, { rx: -0.15 });
