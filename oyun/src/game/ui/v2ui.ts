@@ -23,7 +23,7 @@ import { renderHarita, renderHaritaSection } from './harita-panel';
 import { renderHikaye, renderHikayeSection } from './hikaye-panel';
 import { renderCalisanSel, renderCalisanSection } from './calisan-panel';
 import { menuStilKur, sahneKatmani, logoHtml, STUDYO, SURUM } from './menu-stil';
-import { MORG_POLAROID } from './morg-polaroid';
+import { MORG_POLAROID, MORG_TANITIM } from './morg-polaroid';
 
 export interface V2UiEnv { sfx(id: string): void; buzz(ms: number): void; unlock(): void; artApi?(): any; }
 
@@ -972,7 +972,7 @@ U.title = function (o) {
   const MENU = [['oyna', 'Oyna', ''], ['arkadas', 'Arkadaşınla oyna', 'Oda kur'], ['ayar', 'Ayarlar', ''], ['yapim', 'Yapımcılar', '']];
   t.innerHTML = sahneKatmani() + logoHtml() + `<div class="mn-basla"><span class="mn-dokun">Başlamak için dokun</span><span class="mn-kb">Başlamak için bir tuşa bas</span></div><div class="mn-yan"></div>`;
   root.appendChild(t);
-  t.insertAdjacentHTML('beforeend', `<nav class="mn-menu" aria-label="Ana menü">${MENU.map(([id, ad, alt], i) => `<button class="mn-mi${i === 0 ? ' ana on' : ''}" data-m="${id}"${i === 0 ? ' data-play' : ''}>${ad}${alt ? `<small>${alt}</small>` : ''}</button>`).join('')}</nav>${o.onMorg ? `<button class="mn-polaroid" data-pol aria-label="Yeni oyunumuzu deneyin: Morgdan Kaçış"><i class="bant"></i><img src="${MORG_POLAROID}" alt="" draggable="false"><b>Yeni oyunumuzu deneyin!</b><small>Morgdan Kaçış</small><em>YENİ</em></button>` : ''}<div class="mn-foot"></div>`);
+  t.insertAdjacentHTML('beforeend', `<nav class="mn-menu" aria-label="Ana menü">${MENU.map(([id, ad, alt], i) => `<button class="mn-mi${i === 0 ? ' ana on' : ''}" data-m="${id}"${i === 0 ? ' data-play' : ''}>${ad}${alt ? `<small>${alt}</small>` : ''}</button>`).join('')}</nav>${o.onMorg && MORG_TANITIM ? `<button class="mn-polaroid" data-pol aria-label="Yeni oyunumuzu deneyin: Morgdan Kaçış"><i class="bant"></i><img src="${MORG_POLAROID}" alt="" draggable="false"><b>Yeni oyunumuzu deneyin!</b><small>Morgdan Kaçış</small><em>YENİ</em></button>` : ''}<div class="mn-foot"></div>`);
   requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('mn-acik')));
   const yan = t.querySelector('.mn-yan');
   let faz = 'basla', sec = 0, bitti = false, panel = '', morgda = false;
@@ -1005,7 +1005,7 @@ ${sl('music', 'Müzik')}${sl('sfx', 'Efekt sesleri')}
   const yapimPaneli = () => {
     const satir = (k, v) => `<div><small>${k}</small><b>${v}</b></div>`;
     yan.innerHTML = `<div class="mn-panel"><button class="mn-geri" data-geri aria-label="Geri">✕</button><h2>Yapımcılar</h2><div class="mn-studyo">${STUDYO}</div>
-<div class="mn-krediler">${satir('Yapım, tasarım ve yönetim', STUDYO)}${satir('Oyun motoru', 'Martı Motoru · three.js (MIT)')}${satir('Araç, bina ve ağaç modelleri', 'Kenney · kenney.nl (CC0)')}${satir('Müzik', 'Özgün besteler · Martı Synth, ' + STUDYO)}${satir('Ortam ve doğa kayıtları', 'Sonniss GDC Game Audio Bundle 2024 (royalty-free)')}${satir('Zemin dokuları', 'Poly Haven (CC0)')}${satir('Yazı tipleri', 'Baloo 2, Rubik (SIL Open Font License)')}${satir('Hesap ve çok oyunculu', 'Martı Kimlik · Supabase')}</div>
+<div class="mn-krediler">${satir('Yapım, tasarım ve yönetim', STUDYO)}${satir('Oyun motoru', 'Martı Motoru · three.js (MIT)')}${satir('Müzik ve ses efektleri', 'Martı Synth · ' + STUDYO)}${satir('Ortam sesleri', 'Sonniss GDC Game Audio Bundle 2024 · Bolt, InMotionAudio, Jake Fielding, Justsoundeffects, Pole Position, Nick McMahan, Rogue Waves, Chupapsound')}${satir('Araç, bina ve ağaç modelleri', 'Kenney · kenney.nl (CC0) · KayKit · Kay Lousberg (CC0)')}${satir('Zemin dokuları', 'Poly Haven (CC0)')}${satir('Yazı tipleri', 'Baloo 2, Rubik (SIL Open Font License)')}${satir('Hesap ve çok oyunculu', 'Martı Kimlik · Supabase')}</div>
 <div class="mn-not">Oyundaki bütün markalar, dükkânlar ve kişiler uydurmadır. Martıköy'e hoş geldin.</div>
 <button class="mn-btn mn-ikinci" data-geri>Kapat</button></div>`;
   };
