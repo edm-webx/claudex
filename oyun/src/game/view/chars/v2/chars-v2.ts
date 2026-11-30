@@ -58,6 +58,10 @@ const PANTS = ['#3f5878', '#2f3a4a', '#59606b', '#7a6a55', '#4a4038', '#2b2b30',
 const SHOES = ['#2b2522', '#4a3528', '#6b4a32', '#f2efe8', '#3d4a5c', '#8a3a2a', '#d9d4c7', '#1f2b3a'];
 const TEAMS: any = { lodosspor: ['#2fb8b0', '#f08a2c'], vapurspor: ['#9b84c9', '#d9dde3'], simitspor: ['#7a4e2d', '#e6cf9a'], kedispor: ['#8fd6b4', '#f3a0b8'] };
 CH.SKINS = SKINS; CH.TEAMS = TEAMS;
+// 2026-11-30 KayKit stili (1.0 sürüm): iri kafa / tıknaz oran. Kafa (saç, şapka, kaş, yüz dahil) boyun pivotunda büyür;
+// bacak, kalça, el yükseklikleri aynı kalır (oturma, tezgah, çarpışma değişmez). Kayıt / çok oyunculu veri etkilenmez, yalnız görünüm.
+const KAFA = 1.38, KAFA_COCUK = 1.5, UZ = 1.2;   // UZ: kol/bacak/el kalınlığı (ince çubuk bacak yerine tıknaz)   // çocuk zaten 1.3 kafa taşıyordu: üst sınır
+CH.KAFA = KAFA;
 
 const col = new T.Color();
 const KCOL = new T.Color();
@@ -603,7 +607,7 @@ function buildHeroMesh(L?: any) {
   const hipY = 0.8, kneeY = 0.44, ankY = 0.085, shY = 1.27, elbY = 1.01, handY = 0.765, headY = 1.565, R = 0.195;
   const maxR = (0.226 + 0.035 * belly) * g;
   const shX = 0.205 * g + 0.05, hipX = 0.1 * g;
-  const armOut = Math.max(0.07, Math.asin(clamp((maxR * 1.0 + 0.085 - shX) / 0.33, 0, 0.9)));
+  const armOut = Math.max(0.07, Math.asin(clamp((maxR * 1.0 + 0.085 * UZ - shX) / 0.33, 0, 0.9)));
   // bones (rest pose)
   const B: any = {}, list: any = [];
   const mk = (n?: any, p?: any, x?: any, y?: any, z?: any) => { const b = new T.Bone(); b.name = n; b.position.set(x, y, z); if (p) B[p].add(b); B[n] = b; list.push(b); };
@@ -627,10 +631,10 @@ function buildHeroMesh(L?: any) {
   const skirt = L.bottomStyle === 'skirt', shorts = L.bottomStyle === 'shorts';
   [['L', -1], ['R', 1]].forEach(([s, sx]: any) => {
     const x = sx * hipX;
-    b.add(cap(0.088 * Math.sqrt(g), 0.22, 3, 10), on('th' + s, { m: mT(x, 0.62, 0), color: pants }));
-    b.add(cap(0.074, 0.25, 3, 10), on('kn' + s, { m: mT(x, 0.275, 0), color: shorts ? skin : pants }));
-    b.add(rbox(0.15, 0.1, 0.27, 0.045, 2), on('ft' + s, { m: mT(x, 0.05, 0.04), color: L.shoes }));
-    b.add(rbox(0.152, 0.025, 0.272, 0.012, 1), on('ft' + s, { m: mT(x, 0.012, 0.04), color: shade(L.shoes, 1.6) }));
+    b.add(cap(0.088 * UZ * Math.sqrt(g), 0.22, 3, 10), on('th' + s, { m: mT(x, 0.62, 0), color: pants }));
+    b.add(cap(0.074 * UZ, 0.25, 3, 10), on('kn' + s, { m: mT(x, 0.275, 0), color: shorts ? skin : pants }));
+    b.add(rbox(0.15 * UZ, 0.11, 0.29, 0.05, 2), on('ft' + s, { m: mT(x, 0.055, 0.045), color: L.shoes }));
+    b.add(rbox(0.152 * UZ, 0.025, 0.292, 0.012, 1), on('ft' + s, { m: mT(x, 0.012, 0.045), color: shade(L.shoes, 1.6) }));
   });
   // ---- torso (lathe) with belt; pattern via atlas
   const tp = [[0.001, 0.69], [0.13, 0.695], [0.192 * g, 0.73], [0.212 * g, 0.8], [(0.222 + 0.03 * belly) * g, 0.9], [(0.226 + 0.035 * belly) * g, 0.98], [(0.22 + 0.012 * belly) * g, 1.08], [0.226 * g, 1.18], [0.212 * g, 1.26], [0.165 * g, 1.325], [0.085, 1.355], [0.001, 1.36]];
@@ -670,21 +674,21 @@ function buildHeroMesh(L?: any) {
   // ---- arms
   [['L', -1], ['R', 1]].forEach(([s, sx]: any) => {
     const x = sx * shX;
-    b.add(sph(0.085, 10, 8), on('sh' + s, { m: mT(x, shY - 0.005, 0), color: sleeveCol, uv: patterned && !jacket ? [0.375, 0.25] : WHITE_UV }));
+    b.add(sph(0.085 * UZ, 10, 8), on('sh' + s, { m: mT(x, shY - 0.005, 0), color: sleeveCol, uv: patterned && !jacket ? [0.375, 0.25] : WHITE_UV }));
     const sl = L.sleeves;
     if (sl === 'short') {
-      b.add(cap(0.064, 0.17, 3, 10), on('sh' + s, { m: mT(x, shY - 0.13, 0), color: skin }));
-      b.add(cyl(0.083, 0.08, 0.13, 12), on('sh' + s, { m: mT(x, shY - 0.06, 0), color: patterned ? '#ffffff' : sleeveCol, uv: patterned ? [0.375, 0.25] : WHITE_UV }));
+      b.add(cap(0.064 * UZ, 0.17, 3, 10), on('sh' + s, { m: mT(x, shY - 0.13, 0), color: skin }));
+      b.add(cyl(0.083 * UZ, 0.08 * UZ, 0.13, 12), on('sh' + s, { m: mT(x, shY - 0.06, 0), color: patterned ? '#ffffff' : sleeveCol, uv: patterned ? [0.375, 0.25] : WHITE_UV }));
     } else {
-      b.add(cap(0.069, 0.17, 3, 10), on('sh' + s, { m: mT(x, shY - 0.13, 0), color: patterned && !jacket ? '#ffffff' : sleeveCol, uv: patterned && !jacket ? [0.35, 0.3] : WHITE_UV }));
+      b.add(cap(0.069 * UZ, 0.17, 3, 10), on('sh' + s, { m: mT(x, shY - 0.13, 0), color: patterned && !jacket ? '#ffffff' : sleeveCol, uv: patterned && !jacket ? [0.35, 0.3] : WHITE_UV }));
     }
     const foreCol = sl === 'long' ? sleeveCol : skin;
-    b.add(cap(sl === 'long' ? 0.064 : 0.058, 0.16, 3, 10), on('el' + s, { m: mT(x, elbY - 0.11, 0), color: foreCol, uv: sl === 'long' && patterned && !jacket ? [0.36, 0.28] : WHITE_UV }));
-    if (sl === 'rolled') b.add(tor(0.064, 0.022, 5, 12), on('el' + s, { m: mTRS(x, elbY + 0.01, 0, PI / 2, 0, 0), color: patterned ? '#ffffff' : sleeveCol, uv: patterned ? [0.39, 0.22] : WHITE_UV }));
-    if (sl === 'long') b.add(tor(0.06, 0.012, 4, 12), on('el' + s, { m: mTRS(x, elbY - 0.2, 0, PI / 2, 0, 0), color: shade(foreCol, 0.88) }));
+    b.add(cap((sl === 'long' ? 0.064 : 0.058) * UZ, 0.16, 3, 10), on('el' + s, { m: mT(x, elbY - 0.11, 0), color: foreCol, uv: sl === 'long' && patterned && !jacket ? [0.36, 0.28] : WHITE_UV }));
+    if (sl === 'rolled') b.add(tor(0.064 * UZ, 0.022, 5, 12), on('el' + s, { m: mTRS(x, elbY + 0.01, 0, PI / 2, 0, 0), color: patterned ? '#ffffff' : sleeveCol, uv: patterned ? [0.39, 0.22] : WHITE_UV }));
+    if (sl === 'long') b.add(tor(0.06 * UZ, 0.012, 4, 12), on('el' + s, { m: mTRS(x, elbY - 0.2, 0, PI / 2, 0, 0), color: shade(foreCol, 0.88) }));
     const hc = L.gloves || skin;
-    b.add(sph(0.068, 10, 8), on('ha' + s, { m: mTRS(x, handY - 0.03, 0.005, 0, 0, 0, 0.95, 1.1, 0.85), color: hc }));
-    b.add(sph(0.027, 6, 5), on('ha' + s, { m: mT(x - sx * 0.045, handY - 0.01, 0.035), color: hc }));
+    b.add(sph(0.068 * UZ, 10, 8), on('ha' + s, { m: mTRS(x, handY - 0.03, 0.005, 0, 0, 0, 0.95, 1.1, 0.85), color: hc }));
+    b.add(sph(0.027 * UZ, 6, 5), on('ha' + s, { m: mT(x - sx * 0.05, handY - 0.01, 0.035), color: hc }));
   });
   // ---- neck + head
   b.add(cyl(0.072, 0.085, 0.13, 12), on('neck', { m: mT(0, 1.35, -0.005), color: skinD }));
@@ -828,6 +832,7 @@ Hero.prototype.setLook = function (this: any, look?: any) {
   mesh.add(H.B.root); mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false;
   mesh.updateMatrixWorld(true);
   mesh.bind(new T.Skeleton(H.list));
+  H.B.head.scale.setScalar(KAFA);   // KayKit oranı: bind sonrası, böylece kafa kemiğine bağlı her şey (kaş, headTop) birlikte büyür
   this.mesh = mesh; this.B = H.B; this.H = H; this.armOut = H.armOut; this.dims = H.dims;
   this.rig.add(mesh);
   const sc = L.height || (L.age === 'old' ? 0.96 : 1);
@@ -1057,9 +1062,9 @@ function buildCitizenBody() {
   const add = (g?: any, m?: any, part?: any, tone?: any, vid?: any, extra?: any) => b.add(g, Object.assign({ m, pt: typeof part === 'function' ? part : ptA(part, tone, vid), uv: [0.5, 0.06] }, extra || {}));
   // legs
   [[-1, PT.THIGH_L, PT.SHIN_L], [1, PT.THIGH_R, PT.SHIN_R]].forEach(([s, th, sh]: any) => {
-    add(cap(0.084, 0.21, 1, 7), mT(s * c.hipX, 0.6, 0), th, TN.BOT);
-    add(cap(0.07, 0.24, 1, 7), mT(s * c.hipX, 0.265, 0), sh, TN.SHIN);
-    add(rbox(0.14, 0.1, 0.25, 0.045, 1), mT(s * c.hipX, 0.05, 0.035), sh, TN.SHOE);
+    add(cap(0.084 * UZ, 0.21, 1, 7), mT(s * c.hipX, 0.6, 0), th, TN.BOT);
+    add(cap(0.07 * UZ, 0.24, 1, 7), mT(s * c.hipX, 0.265, 0), sh, TN.SHIN);
+    add(rbox(0.14 * UZ, 0.11, 0.27, 0.05, 1), mT(s * c.hipX, 0.055, 0.04), sh, TN.SHOE);
   });
   // torso lathe: pelvis rows are part HIPS, the rest TORSO
   const tp = [[0.001, 0.67], [0.13, 0.675], [0.198, 0.73], [0.212, 0.84], [0.218, 0.98], [0.21, 1.1], [0.212, 1.2], [0.175, 1.29], [0.09, 1.345], [0.001, 1.35]];
@@ -1067,10 +1072,10 @@ function buildCitizenBody() {
   b.add(lathe(tp, 10), { deform: tor8, uv: [0.5, 0.06], pt: (v?: any) => [v.y < 0.8 ? PT.HIPS : PT.TORSO, v.y < 0.775 ? TN.BOT : v.y < 0.81 ? TN.FIXED : TN.TORSO, 0], color: '#4a3528' });
   // arms
   [[-1, PT.ARM_L, PT.FORE_L], [1, PT.ARM_R, PT.FORE_R]].forEach(([s, up, fo]: any) => {
-    add(sph(0.08, 7, 5), mT(s * c.shX, c.shY, 0), up, TN.UPPER);
-    b.add(cap(0.062, 0.17, 1, 7), { m: mT(s * c.shX, 1.12, 0), uv: [0.5, 0.06], pt: (v?: any) => [up, v.y > 1.07 ? TN.UPPER : TN.FORE, 0] });
-    add(cap(0.056, 0.15, 1, 7), mT(s * c.shX, 0.88, 0), fo, TN.FORE);
-    add(sph(0.062, 7, 5), mTRS(s * c.shX, c.handY, 0.005, 0, 0, 0, 0.95, 1.1, 0.85), fo, TN.SKIN);
+    add(sph(0.08 * UZ, 7, 5), mT(s * c.shX, c.shY, 0), up, TN.UPPER);
+    b.add(cap(0.062 * UZ, 0.17, 1, 7), { m: mT(s * c.shX, 1.12, 0), uv: [0.5, 0.06], pt: (v?: any) => [up, v.y > 1.07 ? TN.UPPER : TN.FORE, 0] });
+    add(cap(0.056 * UZ, 0.15, 1, 7), mT(s * c.shX, 0.88, 0), fo, TN.FORE);
+    add(sph(0.062 * UZ, 7, 5), mTRS(s * c.shX, c.handY, 0.005, 0, 0, 0, 0.95, 1.1, 0.85), fo, TN.SKIN);
   });
   // neck, head, face patch, ears, nose
   add(cyl(0.068, 0.078, 0.1, 8, true), mT(0, 1.35, -0.005), PT.HEAD, TN.SKIN);
@@ -1661,7 +1666,8 @@ CH.makeCrowd = function (scene?: any, maxCount?: any) {
     const P: any = {};
     P.cA = [packCol(L.skinColor || SKINS[L.skin | 0]), packCol(L.top), packCol(L.bottom), packCol(L.shoes)];
     P.cB = [packCol(typeof L.vest === 'string' ? L.vest : L.accent || L.top), packCol(typeof L.tie === 'string' ? L.tie : (typeof L.apron === 'string' ? L.apron : L.accent2 || L.top)), packCol(L.hairColor), packCol(L.headscarf ? L.scarfColor : (L.hatColor || '#6b6258'))];
-    P.shape = [L.girth || BODY_G[L.body] || 1, L.headScale || 1, flagsOf(L), (L.face == null ? (L.seed || 0) : L.face) % 16];
+    const hsK = Math.min(KAFA_COCUK, (L.headScale || 1) * KAFA);
+    P.shape = [L.girth || BODY_G[L.body] || 1, hsK, flagsOf(L), (L.face == null ? (L.seed || 0) : L.face) % 16];
     let hair = L.headscarf ? ((L.headscarf === 'loose' || L.headscarf === 'yazma') ? 'buzz' : 'none') : (L.hair || 'short');
     let hat = L.headscarf ? null : L.hat;
     if (hat === 'chef' || hat === 'paper') hat = null; // hero-only hats are not in the crowd union
@@ -1698,7 +1704,7 @@ CH.makeCrowd = function (scene?: any, maxCount?: any) {
     const g = GAIT[L.gait] || GAIT.normal; P.rate = g[0]; P.amp = g[1];
     P.lean = (L.lean || 0) + (L.elder ? 0.1 : 0);
     P.scale = L.height || 1;
-    P.headTop = (CB.neckY + (CB.headY - CB.neckY + CB.R * 1.05) * (L.headScale || 1)) + (hat ? (hat === 'chef' ? 0.25 : 0.08) : 0) + (vh('tray') ? 0.16 : 0) + (L.hair === 'afro' && !L.headscarf ? 0.08 : 0);
+    P.headTop = (CB.neckY + (CB.headY - CB.neckY + CB.R * 1.05) * hsK) + (hat ? (hat === 'chef' ? 0.25 : 0.08) : 0) + (vh('tray') ? 0.16 : 0) + (L.hair === 'afro' && !L.headscarf ? 0.08 : 0);
     P.wide = P.mob || vh('chestnut') ? 1.25 : 0.62 * (P.shape[0]);
     P.sitLock = L.mobility === 'wheelchair';
     return P;
