@@ -91,7 +91,7 @@ function build(s: Spec): T.Group {
     for (const sg of [-1, 1]) { b.box(w + 0.3, 0.6, 0.22, s.trim, 0, H + 0.4, sg * (d / 2 + 0.04), O); b.box(0.22, 0.6, d + 0.3, s.trim, sg * (w / 2 + 0.04), H + 0.4, 0, O); }
     b.box(w, 0.08, d, '#77797e', 0, H + 0.16, 0, O);
     const nAC = Math.max(1, Math.round(w * d / 40));
-    for (let i = 0; i < nAC; i++) { const ax = (rng.next() - 0.5) * (w - 2.4), az = (rng.next() - 0.5) * (d - 2.2); b.box(1.0, 0.7, 0.8, '#d3d7dc', ax, H + 0.55, az, O); b.cyl(0.3, 0.3, 0.04, '#3c4146', ax, H + 0.92, az, { seg: 12 }); }
+    for (let i = 0; i < nAC; i++) { const ax = (rng.next() - 0.5) * (w - 2.4), az = (rng.next() - 0.5) * (d - 2.2); if (s.extra === hospitalExtras && Math.hypot(ax + w / 2 - 4.2, az) < 3.2) continue;  b.box(1.0, 0.7, 0.8, '#d3d7dc', ax, H + 0.55, az, O); b.cyl(0.3, 0.3, 0.04, '#3c4146', ax, H + 0.92, az, { seg: 12 }); }   // 2026-11-30: klima helipadin H işaretinin üstüne düşüyordu
     if (w * d > 30) { const tx = w / 2 - 1.4, tz = -d / 2 + 1.3; b.cyl(0.6, 0.6, 1.2, '#e8e4dc', tx, H + 0.8, tz, { seg: 14 }); b.cyl(0.62, 0.62, 0.08, '#9aa0a6', tx, H + 1.42, tz, { seg: 14 }); for (const q of [-1, 1]) b.box(0.08, 0.4, 0.08, '#5b6068', tx + q * 0.4, H + 0.3, tz, O); }
     if (s.floors >= 2 && w * d > 40) { const hx = -w / 2 + 1.6, hz = d / 2 - 1.5; b.box(2.2, 2.3, 2.0, s.wall, hx, H + 1.27, hz, { r: 0, world: 3 }); b.box(2.4, 0.15, 2.2, s.trim, hx, H + 2.45, hz, O); b.box(0.9, 1.8, 0.05, '#4a3a2c', hx, H + 1.02, hz + 1.02, O); }
     b.cyl(0.03, 0.03, 2.4, '#8c969e', w / 2 - 0.6, H + 1.4, d / 2 - 0.6, { seg: 5 });                               // antenna

@@ -35,7 +35,8 @@ const CSS = `
 .f2-top{background:var(--ink,#3b2a20);color:#fff8ec;border-radius:10px;padding:4px 7px;font:800 13px/1.25 var(--body,system-ui)}
 .f2-top b{color:#ffd23f}
 .f2-slip{background:#fffdf6;border:2px solid var(--ink,#3b2a20);border-radius:4px 4px 10px 10px;padding:3px 6px 4px;box-shadow:0 2px 0 var(--ink,#3b2a20);
-  font:800 13px/1.25 var(--body,system-ui);animation:f2-in .25s ease-out;background-image:repeating-linear-gradient(transparent 0 13px,rgba(59,42,32,.08) 13px 14px)}
+  font:800 13px/1.25 var(--body,system-ui);background-image:repeating-linear-gradient(transparent 0 13px,rgba(59,42,32,.08) 13px 14px)}
+.f2-slip.yeni{animation:f2-in .25s ease-out}
 .f2-slip.sp{border-color:#d68910}
 .f2-slip.late{animation:f2-shake .5s ease-in-out infinite alternate}
 .f2-slip .h{display:flex;justify-content:space-between;font:900 13px/1.2 var(--disp,system-ui)}
@@ -56,6 +57,7 @@ export function createFaz2Hud(d: Faz2HudDeps): Faz2Hud {
   const rail = document.createElement('div'); rail.className = 'f2-rail off';
   d.root.append(rail);
   let t = 0, railSig = '';
+  const gorulen = new Set<number>();   // 2026-11-30 denetim: her yenilemede (ilerleme %5) tüm fişler kayma animasyonunu baştan oynatıp yarı saydam/sağa kaymış titriyordu; yalnız yeni fiş kayar
 
   let railOpen = true;
   try { railOpen = localStorage.getItem('sb.railOpen') !== '0'; } catch { /* storage blocked */ }
@@ -73,7 +75,7 @@ export function createFaz2Hud(d: Faz2HudDeps): Faz2Hud {
     const head = `<div class="f2-ph" data-rail="1"><span>🧾 Sipariş paneli (${v.tickets.length})</span><span>${railOpen ? '▾' : '▸'}</span></div>`;
     if (!railOpen) { rail.innerHTML = head; return; }
     const top = `<div class="f2-top">Servis: <b>${stars(v.servis)}</b></div><div class="f2-note">${!v.tickets.length ? 'Bekleyen sipariş yok.' : ((r as { state?: { workers?: { role: string }[] } } | null)?.state?.workers || []).some(w => w.role === 'garson') ? 'Garsonlar siparişleri halleder. Yetişmezlerse sen servis et.' : 'Garsonun yok: tabağı pass’tan sen al, masaya götür. İş panosundan garson tut.'}</div>`;
-    rail.innerHTML = head + top + v.tickets.slice(0, 3).map(k => `<div class="f2-slip${k.frac > 0.7 ? ' late' : ''}"><div class="h"><span>Sipariş ${k.no}</span><i>Masa ${k.table + 1}</i></div>
+    rail.innerHTML = head + top + v.tickets.slice(0, 3).map(k => `<div class="f2-slip${k.frac > 0.7 ? ' late' : ''}${gorulen.has(k.no) ? '' : (gorulen.add(k.no), ' yeni')}"><div class="h"><span>Sipariş ${k.no}</span><i>Masa ${k.table + 1}</i></div>
       ${k.items.map(i => (i.left ? '' : '<s>') + (ICONS[i.p] ? `<span style="display:inline-block;width:20px;height:20px;vertical-align:middle;margin:-3px 3px -3px 0">${ICONS[i.p]}</span>` : yemekIkonImg(i.p, 28)) + `${i.n}× ${esc(i.name)}` + (i.left ? '' : '</s>')).join('<br>')}
       <div class="bar"><u style="width:${Math.round((1 - k.frac) * 100)}%"></u></div></div>`).join('') + (v.tickets.length > 3 ? `<div class="f2-note">+${v.tickets.length - 3} sipariş daha</div>` : '');
   }

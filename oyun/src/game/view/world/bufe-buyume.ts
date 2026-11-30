@@ -270,7 +270,7 @@ function build(stage: number, signMats: T.MeshStandardMaterial[], flames: T.Obje
      kırmızı-beyaz tente. Alçak duvarlar, zemin, direkler ve tenteler hep durur; çatı ('cati-R') oyuncu restoranın alanındayken,
      teraslar ('teras-W' / 'teras-E') yalnız altındayken kalkar: alınan her alet her zaman görünür. */
   if (stage >= 6) {
-    const RED = fine ? '#7d2230' : '#b93a2c', RED2 = fine ? '#6b1a27' : '#a53125', CREAM = fine ? '#ead9a8' : '#f3e6c8', BAKIR = fine ? '#2c5a55' : '#4f8a80', BAKIR2 = fine ? '#234945' : '#3f7268', PLK = fine ? '#7a4d30' : '#b9814f', SEAM = fine ? '#5a3722' : '#8e5d36',
+    const RED = fine ? '#7d2230' : '#b93a2c', RED2 = fine ? '#6b1a27' : '#a53125', CREAM = fine ? '#ead9a8' : '#f3e6c8', BAKIR = fine ? '#3f7d74' : '#4f8a80', BAKIR2 = fine ? '#30665f' : '#3f7268', PLK = fine ? '#7a4d30' : '#b9814f', SEAM = fine ? '#5a3722' : '#8e5d36',
       TILE = stage >= SEF_KAT_STAGE ? BAKIR : '#a6432f', TILE2 = stage >= SEF_KAT_STAGE ? BAKIR2 : '#8f3626', GOLD = fine ? '#c9a24a' : CREAM;
     const ucu = (['W', 'E'] as const).filter(s => kanatAcikMi(s, stage)), R = cati('cati-R');
     const zemin = (x0: number, x1: number, z0: number, z1: number, y = 0.14) => { b.box(x1 - x0, y, z1 - z0, PLK, (x0 + x1) / 2, y / 2, (z0 + z1) / 2); const n = Math.round((x1 - x0) / 0.8); for (let i = 1; i < n; i++) b.box(0.025, 0.004, z1 - z0, SEAM, x0 + (x1 - x0) * i / n, y + 0.002, (z0 + z1) / 2); };
@@ -370,7 +370,7 @@ function build(stage: number, signMats: T.MeshStandardMaterial[], flames: T.Obje
       for (let i = 0; i < 9; i++) { const a = i * 0.7, r = 0.16 + (i % 3) * 0.18; lit.sph(0.09, i % 2 ? '#ff7a2a' : '#ffb347', SOV.x + Math.cos(a) * r, 1.12, SOV.z + Math.sin(a) * r, { ws: 6, hs: 4 }); }
       for (let i = 0; i < 4; i++) { const f = new T.Mesh(new T.ConeGeometry(0.12, 0.42, 6), new T.MeshBasicMaterial({ color: i % 2 ? '#ffb347' : '#ff6a1f' })); f.position.set(SOV.x + Math.cos(i * 1.57) * 0.3, 1.3, SOV.z + Math.sin(i * 1.57) * 0.3); f.userData.ph = i * 1.3; grp.add(f); flames.push(f); }
       for (let i = 0; i < 8; i++) { const a = i * 0.785; b.cyl(0.11, 0.11, 0.03, '#ffffff', SOV.x + Math.cos(a) * (SOV.r - 0.12), 1.06, SOV.z + Math.sin(a) * (SOV.r - 0.12), { seg: 10 }); }
-      const d = cati('davlumbaz-S'); d.b.cone(1.5, 1.2, '#b87333', SOV.x, 3.4, SOV.z, { seg: 24 }); d.b.cyl(1.52, 1.52, 0.14, '#8f5526', SOV.x, 2.82, SOV.z, { seg: 24 }); d.b.cyl(0.34, 0.4, 4.6, '#b87333', SOV.x, 6.0, SOV.z, { seg: 14 }); d.b.cyl(0.5, 0.5, 0.2, '#8f5526', SOV.x, 8.3, SOV.z, { seg: 14 });
+      const d = cati('davlumbaz-S'); d.b.cone(1.5, 1.2, '#b87333', SOV.x, 3.4, SOV.z, { seg: 24 }); d.b.cyl(1.52, 1.52, 0.14, '#8f5526', SOV.x, 2.82, SOV.z, { seg: 24 }); R.b.cyl(0.34, 0.4, 4.6, '#b87333', SOV.x, 6.0, SOV.z, { seg: 14 }); R.b.cyl(0.5, 0.5, 0.2, '#8f5526', SOV.x, 8.3, SOV.z, { seg: 14 });   // 2026-11-30 denetim: baca çatının üstünde, çatıyla gizlenir (çatısız salonda havada 5 m bakır boru kalıyordu)
       for (let x = -4.0; x <= 4.01; x += 1.0) R.b.box(0.08, 0.1, 6.0, GOLD, x, RES_H + 0.3, -7.5); R.gl.box(8.3, 0.04, 6.0, '#bfe3e6', 0, RES_H + 0.36, -7.5);
     }
     if (stage >= KOSK_STAGE) {   // 10: deniz köşkü, altın kubbeli kuleler, fıskiyeler, yat iskelesi

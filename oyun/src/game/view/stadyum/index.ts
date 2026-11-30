@@ -21,6 +21,7 @@ import { mulkApi } from '../../sim/mulk';
 import type { Vec3, ScreenPt } from '../../../engine/api';
 import type { HtmlLabels } from '../../ui/labels';
 import { zeminDetay } from '../../../engine/render/zemin-detay';
+import { loadGlb, fitClone } from '../world/glb';
 import { createKit, tierNow, boxBatch, buildStand, buildSeats, createCrowd, buildMast, panoDoku, flagaDoku, formaRengi, REKLAM, REKLAM_RENK, type Kit, type Seat, type FanSeat, type Crowd } from './ortak';
 
 export interface StadyumViewDeps { scene: T.Scene; labels: HtmlLabels; project(p: Vec3, out: ScreenPt): boolean; rules: () => Rules | null; hero: () => { x: number; z: number }; setSolid?: (r: { x0: number; x1: number; z0: number; z1: number }[]) => void }
@@ -130,12 +131,8 @@ export function createStadyumView(d: StadyumViewDeps): StadyumView {
     b.box(paint, 10, 0.01, 0.1, PARK.x, 0.024, PARK.z - 2.15);
     b.box(M('#bdb8ac', { roughness: 0.9 }), PARK.w + 0.3, 0.14, 0.2, PARK.x, 0.07, PARK.z + PARK.d / 2 + 0.1);   // kerb on the pitch side
     for (const x of [PARK.x - 5.2, PARK.x + 5.2]) b.box(M('#e0b23a', { roughness: 0.6 }), 0.18, 0.8, 0.18, x, 0.4, PARK.z + PARK.d / 2 - 0.2);   // bollards
-    for (const [x, z, ry, c] of CARS) {   // parked cars: body, cabin glass, roof, four tyres (local frame turned by ry)
-      const body = M(c, { metalness: 0.5, roughness: 0.35 }), glassC = M('#1c2735', { metalness: 0.4, roughness: 0.15 }), tyre = M('#16171a');
-      const part = (m: T.Material, g: T.BufferGeometry, lx: number, ly: number, lz: number) => { g.translate(lx, ly, lz); g.rotateY(ry); g.translate(x, 0, z); b.add(m, g); };
-      part(body, new T.BoxGeometry(1.8, 0.62, 4.2), 0, 0.55, 0); part(glassC, new T.BoxGeometry(1.6, 0.55, 2.1), 0, 1.13, -0.2); part(body, new T.BoxGeometry(1.62, 0.08, 2.0), 0, 1.42, -0.2);
-      for (const [lx, lz] of [[-0.85, 1.3], [0.85, 1.3], [-0.85, -1.3], [0.85, -1.3]]) { const g = new T.CylinderGeometry(0.33, 0.33, 0.22, 12); g.rotateZ(Math.PI / 2); part(tyre, g, lx, 0.33, lz); }
-    }
+    // 2026-11-30 denetim: park arabaları kutu çizimdi; karşı yaka ile aynı KayKit araçları (GLB gelince yerine oturur)
+    CARS.forEach(([x, z, ry], i) => { const g = new T.Group(); g.position.set(x, 0.02, z); g.rotation.y = ry; root.add(g); loadGlb('auto/' + ['kk-sedan', 'kk-stationwagon', 'kk-hatchback'][i % 3]).then(src => { if (src) g.add(fitClone(src, 1.8, 4.2)); }); });
     b.flush(root);
   }
   // trees: trunk + three canopy blobs, instanced

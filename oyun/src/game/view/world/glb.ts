@@ -41,6 +41,7 @@ function sharedMat(name: string, m: T.MeshStandardMaterial): T.MeshStandardMater
   if (have !== m) { if (m.map && m.map !== have.map) m.map.dispose(); m.dispose(); }   // never uploaded: nothing on the GPU yet
   return have;
 }
+const LEAF = new T.Color('#3f8a3a');   // Kenney doğa kiti yaprakları turkuaz (leafsDark); oyunun yeşiline çekilir
 export function loadGlb(name: string): Promise<T.Object3D | null> {
   let p = cache.get(name);
   if (!p) {
@@ -49,7 +50,7 @@ export function loadGlb(name: string): Promise<T.Object3D | null> {
         const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
         const g = await new GLTFLoader().loadAsync('modeller/' + name + '.glb');
         const kind: EnvKind = name.startsWith('auto/') ? 'glossy' : name.startsWith('dogal/') ? 'skip' : 'matte';   // trees keep their own greens
-        g.scene.traverse(o => { const m = o as T.Mesh; if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; if (!Array.isArray(m.material)) m.material = sharedMat(name, m.material as T.MeshStandardMaterial); (Array.isArray(m.material) ? m.material : [m.material]).forEach(mm => envReg(mm as T.MeshStandardMaterial, kind)); } });
+        g.scene.traverse(o => { const m = o as T.Mesh; if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; if (!Array.isArray(m.material)) { const sm0 = m.material as T.MeshStandardMaterial; if (kind !== 'glossy' && sm0.metalness > 0.95 && !sm0.metalnessMap) sm0.metalness = 0; if (kind === 'skip' && /leaf/i.test(sm0.name)) sm0.color.lerp(LEAF, 0.75); m.material = sharedMat(name, sm0); } (Array.isArray(m.material) ? m.material : [m.material]).forEach(mm => envReg(mm as T.MeshStandardMaterial, kind)); } });   // 2026-11-30 denetim: Kenney doğa kiti metallic=1 dışa aktarıyor; ortam haritası olmadan çam ağacı simsiyah kütle görünüyordu
         return g.scene;
       } catch { return null; }
     })();
