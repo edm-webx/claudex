@@ -6,6 +6,7 @@
  * tabelaları, kat adları, dışarıda meydan. Dükkânların kendisi view/world/ic-mekan-look.ts. Kat kesiti: kahramanın katından
  * yukarısı gizli (üst katın döşemesi ve odaları görünmez), böylece kamera her katı açık görür.
  */
+import { zeminDetay } from '../../../engine/render/zemin-detay';
 import * as T from 'three';
 import { Batch } from '../../../engine/prefab/batch';
 import { AVM, HOL, SERIT, MERD, GIRIS_KAPI, LOBI_Z1, LOBI_DEKOR, KAT_ADI, ADA, CESME, HOL_SAKSI, YOL, katY, avmIcinde, type SeritId } from '../../../content/avm-kat';
@@ -40,6 +41,7 @@ function yolNokta(s: number, alt: number): { z: number; y: number } {
 function insa(): { g: T.Group; katlar: T.Group[]; basamak: { m: T.InstancedMesh; serit: SeritId; alt: number }[]; kapi: T.Object3D[] } {
   const g = new T.Group(); g.name = 'avmIc';
   const solid = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.08 });
+  zeminDetay(solid, { ic: true, alan: AVM, kat: AVM.FH, ds: 0.55, ns: 0.6 });   // 2026-11-30: hol ve dükkân döşemesi gerçek karo / mermer
   const glass = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.32, depthWrite: false });
   const glow = new T.MeshBasicMaterial({ vertexColors: true });
   const katlar: T.Group[] = [], basamak: { m: T.InstancedMesh; serit: SeritId; alt: number }[] = [], kapi: T.Object3D[] = [];
@@ -61,8 +63,6 @@ function insa(): { g: T.Group; katlar: T.Group[]; basamak: { m: T.InstancedMesh;
     if (k === 0) slab(AVM.x0, AVM.x1, AVM.z0, AVM.z1);
     else { slab(AVM.x0, AVM.x1, AVM.z0, MERD.on); slab(AVM.x0, AVM.x1, MERD.arka, AVM.z1); slab(AVM.x0, voidX0, MERD.on, MERD.arka); slab(voidX1, AVM.x1, MERD.on, MERD.arka); }
     // hol zemini: terrazzo karoları, yürüyüş yollarında koyu bordür, lobide pusula kakması
-    for (let x = HOL.x0 + 1; x < HOL.x1; x += 1) b.box(0.02, 0.004, AVM.z1 - LOBI_Z1, '#d4cdbf', x, top + 0.002, (LOBI_Z1 + AVM.z1) / 2);
-    for (let z = LOBI_Z1 + 1; z < AVM.z1; z += 1) b.box(HOL.x1 - HOL.x0, 0.004, 0.02, '#d4cdbf', cx, top + 0.002, z);
     for (const sx of [-1, 1]) b.box(0.18, 0.006, AVM.z1 - LOBI_Z1, '#7a6e60', cx + sx * (HOL.x1 - HOL.x0) / 2 - sx * 0.12, top + 0.003, (LOBI_Z1 + AVM.z1) / 2);
     b.box(AVM.x1 - AVM.x0, 0.004, LOBI_Z1 - AVM.z0, '#efe9df', cx, top + 0.002, (AVM.z0 + LOBI_Z1) / 2);
     if (k === 0) { const lz = (AVM.z0 + LOBI_Z1) / 2 + 0.3; b.cyl(1.1, 1.1, 0.008, '#c9a23a', cx, top + 0.004, lz, { seg: 32 }); b.cyl(0.95, 0.95, 0.01, '#1d4f86', cx, top + 0.006, lz, { seg: 32 }); for (let i = 0; i < 4; i++) b.box(0.12, 0.012, 1.6, '#fbfaf6', cx, top + 0.008, lz, { ry: i * Math.PI / 4 }); }

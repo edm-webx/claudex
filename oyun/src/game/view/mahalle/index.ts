@@ -12,6 +12,7 @@
  * Bütçe: statik her şey TEK vertex-renkli mesh; şantiyeler santiye-kit (site başına tek mesh + birkaç hareketli grup); yaşam ~22 kişi,
  * 4 araç. Oyuncu mahallede değilken hiçbir şey güncellenmez ve grup gizlenir.
  */
+import { zeminDetay } from '../../../engine/render/zemin-detay';
 import * as T from 'three';
 import { Batch } from '../../../engine/prefab/batch';
 import { useSkyEnv, loadGlb, fitClone } from '../world/glb';
@@ -36,7 +37,7 @@ type H = { object: T.Object3D; setPose(p: { x: number; z: number }, r: number): 
 interface Actor { waitMin?: number; h: H; x: number; z: number; yaw: number; speed: number; act: string; path?: [number, number][]; loop?: boolean; pi: number; wait: number; sp: number; y: number; waitP?: number; ride?: T.Object3D; tick?: (a: Actor, dt: number, t: number) => void }
 
 let mat: T.MeshStandardMaterial | null = null;
-const solidMat = () => { if (!mat) { mat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.02 }); useSkyEnv(mat, 'matte'); } return mat; };
+const solidMat = () => { if (!mat) { mat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.02 }); useSkyEnv(mat, 'matte'); zeminDetay(mat); } return mat; };
 
 /* ---------- dükkân tabelaları: tek atlas ---------- */
 const TABELA = [

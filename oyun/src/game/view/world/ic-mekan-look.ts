@@ -17,6 +17,7 @@ import { yemekVar, yemekGeo } from '../../../content/prefabs/yemek/yemek-geo';
 import { itemGeo } from '../../../content/prefabs/iskele/props';
 import { MAT } from '../../../content/prefabs/common/v2kit';
 import { Batch, mtx } from '../../../engine/prefab/batch';
+import { zeminDetay, ZD } from '../../../engine/render/zemin-detay';
 import { icMasaKurulu } from '../../../content/ic-mekan';
 import { kanatKurulu } from '../../../content/kanat';
 import { IC_CANLI, IC_MEKANLAR, icLayout, icDim, icYaw, icIcinde, mutfakUst, mutfakOda, mutfakVitrin, KANAT_ODA_Z, MUTFAK_YER, type IcMekan, type IcItem } from '../../../content/ic-mekan';
@@ -63,6 +64,8 @@ function mats() {
     solid = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.04 }); useSkyEnv(solid, 'matte');
     wallM = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
     glass = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.05, metalness: 0.4, transparent: true, opacity: 0.45, depthWrite: false }); useSkyEnv(glass, 'glass');
+    // 2026-11-30 doku: oda döşemesi fayans / mermer / ahşap (her katta), duvarlarda ince sıva
+    zeminDetay(solid, { ic: true, kat: 3.6, ds: 0.6, ns: 0.6 }); zeminDetay(wallM, { h: -9, duvar: ZD.siva, dw: 0.3 });
     glow = new T.MeshBasicMaterial({ vertexColors: true });
     ghostM = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.22, depthWrite: false });
   }
