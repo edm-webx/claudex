@@ -4,6 +4,7 @@
  * sadece yöneticiye açık. Tablolar yoksa her şey sessizce kapalı kalır, oyun normal oynanır.
  */
 import { supa, hesap } from './supa';
+import { yayinMi } from '../../engine/platform';
 
 export interface Komut { id: number; olusturan?: string | null; hedef: string | null; tur: 'kick' | 'isinla' | 'para' | 'altin' | 'mesaj' | 'ayarla' | 'sifirla'; veri: Record<string, unknown> }
 export interface Satir { id: string; ad: string; bitis: string | null; neden?: string }
@@ -11,7 +12,7 @@ export interface Satir { id: string; ad: string; bitis: string | null; neden?: s
 let admin = false;
 export const adminMi = () => admin;
 // Yalnızca test sayfasında (?noloop) arayüzü sunucusuz denemek için: düğmeyi gösterir, sunucu yetkisi (RLS) yine yöneticiye özel kalır.
-if (typeof location !== 'undefined' && /[?&]noloop\b/.test(location.search)) (globalThis as Record<string, unknown>).__adminUiTest = (v: boolean) => { admin = v; };
+if (!yayinMi() && typeof location !== 'undefined' && /[?&]noloop\b/.test(location.search)) (globalThis as Record<string, unknown>).__adminUiTest = (v: boolean) => { admin = v; };
 
 const aktif = (bitis: string | null) => !bitis || new Date(bitis).getTime() > Date.now();
 const bitisOf = (dk: number | null) => dk ? new Date(Date.now() + dk * 60000).toISOString() : null;

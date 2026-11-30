@@ -5,7 +5,7 @@
 import { MENU_FONT_CSS } from './menu-font';
 
 export const STUDYO = 'EDMX Studios';
-export const SURUM = 'v2.0';
+export const SURUM = 'v1.0';
 
 const CSS = `
 .mn-sahne{position:absolute;inset:0;pointer-events:none;overflow:hidden}

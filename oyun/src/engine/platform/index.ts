@@ -11,11 +11,16 @@ import type { Platform, UrlParams, TierName, Disposer } from '../api';
 
 const TIERS: TierName[] = ['akici', 'dengeli', 'sahane'];
 
-export function parseParams(search: string, hash = ''): UrlParams {
+/** 1.0 yayın paketi (tools/pack-itch.mjs index.html'e `window.__MARTI_RELEASE=true` yazar): adres satırından yalnız oyuncu ayarları okunur. */
+export const SURUM_ADRES_IZIN = ['tier'];
+export const yayinMi = () => (globalThis as { __MARTI_RELEASE?: unknown }).__MARTI_RELEASE === true;
+
+export function parseParams(search: string, hash = '', release = yayinMi()): UrlParams {
   const raw: Record<string, string> = {};
   let sp: URLSearchParams | null = null;
   try { sp = new URLSearchParams(search); } catch { sp = null; }
-  sp?.forEach((v, k) => { raw[k] = v; });
+  sp?.forEach((v, k) => { if (!release || SURUM_ADRES_IZIN.includes(k)) raw[k] = v; });
+  if (release) hash = '';
   const has = (k: string) => k in raw && raw[k] !== '0' && raw[k] !== 'false';
   const num = (k: string) => { if (!(k in raw) || raw[k] === '') return undefined; const n = Number(raw[k]); return Number.isFinite(n) ? n : undefined; };
   const tier = raw.tier as TierName | undefined;

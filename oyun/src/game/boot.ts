@@ -37,7 +37,7 @@ import type { Object3D } from 'three';
 import * as T from 'three';
 import { createHooks } from '../engine/debug';
 import { fallbackRender, fallbackWorld, fallbackHero, fallbackUi, fallbackHud } from '../engine/debug/fallbacks';
-import { createPlatform } from '../engine/platform';
+import { createPlatform, yayinMi } from '../engine/platform';
 import { createPerf } from '../engine/perf';
 import { createQuality, TIER_TABLE } from '../engine/quality';
 import { createInput } from '../engine/input';
@@ -189,7 +189,7 @@ export async function boot(canvas: HTMLCanvasElement | null): Promise<void> {
   if (!canvas) throw new Error('#c canvas missing');
   const app = (document.getElementById('app') ?? document.body) as HTMLElement;
   const warnings: string[] = [];
-  const target = ((window as unknown as { __marti?: AnyRec }).__marti ??= {});
+  const target: AnyRec = yayinMi() ? {} : ((window as unknown as { __marti?: AnyRec }).__marti ??= {});   // 1.0 paketinde test kancaları pencereye açılmaz
   const hooks: TestHooks = createHooks({ target });
   yukleAdim(0.3, 'Mahalle kuruluyor');   // PRF-11 yükleme ekranı: game.js indi ve çalışıyor
 
