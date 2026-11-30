@@ -1336,6 +1336,7 @@ vec3 armPose(float code, float side, float ph, float walk, float t, float seed) 
   if (code < 25.5) return vec3(1.5, 0.1, 0.05);
   if (code < 26.5) return vec3(0.9 + 0.15 * sin(t * 3.4), 0.0, 0.2);
   if (code < 27.5) return vec3(2.5, 0.2, 0.25);
+  if (code > 28.5) return vec3(-0.15, 0.22, 0.5);   // rahat duruş (boşta)
   return vec3(0.05, 0.05, 0.25);
 }
 vec3 legRot(vec3 p, float side, float f, float k, bool shin) {
@@ -1497,16 +1498,41 @@ const HAT_COLS = ['#6b6258', '#2e4a6b', '#c0392b', '#3c3a44', '#e8e2d4', '#7a6a5
 const TYPE_IDS = ['teyze', 'emekli', 'universiteli', 'okul', 'plaza', 'taraftar', 'taksici', 'gecekusu', 'simitci', 'hamal', 'oltaci', 'kurye', 'muzisyen', 'boyaci', 'midyeci', 'kestaneci', 'kruvaziyer', 'gezgin', 'vlogcu', 'balayi', 'turgrubu', 'isinsani', 'vapuryolcusu', 'bebekarabali'];
 CH.TYPE_IDS = TYPE_IDS;
 
+/* 2026-11-30 vatandaş çeşitliliği (1.0): gerçek gardırop. Üst/alt/dış giyim uyumlu paletlerden gelir (renkli üst + nötr alt,
+   nötr üst + her alt), aynı ton iki kişide birebir tekrar etmesin diye küçük açıklık oynaması. Şeker renk tamamen gitmedi, azaldı. */
+const W_NEUTRAL = ['#f4f1ea', '#e9dfc9', '#d2d0ca', '#9a9ea3', '#4a4c53', '#2c3e5c', '#fbfbf8', '#c7b79a'];
+const W_COLOR = ['#6f8fb3', '#a9c6e0', '#9cb08a', '#6e7547', '#c06a48', '#d6a83a', '#7e2f3a', '#d6a0a0', '#2f7f86', '#e8735a', '#a79ac9', '#3e5e45', '#b48a5a', '#a8442f', '#f0c93a', '#c8382e', '#2f5fb0', '#e7b8c4', '#5b8f7a', '#8a6fa8'];
+const W_OLD = ['#6b4f3f', '#7a6a55', '#5c6670', '#8c5a5a', '#4f5b4a', '#9a8f80', '#3f4a5c', '#b9ab92', '#7d5e7a', '#a07a5a'];
+const W_KID = ['#e0533c', '#f0c93a', '#3fb5b0', '#5aa9d6', '#f2a2b3', '#8daa5b', '#7d6bb0', '#e8735a', '#fbfbf8', '#2f5fb0'];
+const W_BOTTOM = ['#3f5a7d', '#3f5a7d', '#2b3a52', '#7f9cbd', '#26262b', '#45474d', '#b39c74', '#cdbb98', '#5d6340', '#5a4434', '#2a3550', '#7d7f84'];
+const W_SKIRT = ['#2a3550', '#26262b', '#7e2f3a', '#b48a5a', '#5d6340', '#6b4f3f', '#3f5a7d', '#8c5a5a', '#cdbb98'];
+const W_OUTER = ['#2c3e5c', '#b48a5a', '#5d6340', '#9aa8b5', '#4a4c53', '#6f8fb3', '#7e2f3a', '#3e5e45', '#8a5a3a', '#c9b48f', '#b5653a', '#c99a3a'];
+const W_SHOES = ['#f2efe8', '#f2efe8', '#2b2522', '#2b2522', '#5a3d28', '#8a6a4a', '#5c6670', '#2c3e5c', '#c8382e', '#d9d4c7'];
+const jit = (R?: any, c?: any) => shade(c, R.range(0.93, 1.07));
+function wardrobe(R?: any, L?: any) {
+  const old = L.age === 'old', kid = L.age === 'child';
+  const colorTop = kid ? R.chance(0.75) : old ? R.chance(0.4) : R.chance(0.62);
+  L.top = jit(R, colorTop ? R.pick(kid ? W_KID : old ? W_OLD : W_COLOR) : R.pick(W_NEUTRAL));
+  L.bottom = jit(R, colorTop ? R.pick(W_BOTTOM.slice(0, 8)) : R.pick(W_BOTTOM));
+  L.accent = jit(R, old ? R.pick(W_OLD.concat(W_OUTER)) : R.pick(W_OUTER));
+  L.accent2 = jit(R, R.pick(colorTop ? W_NEUTRAL : W_COLOR));
+  L.shoes = old && R.chance(0.35) ? R.pick(['#2b2522', '#5a3d28', '#e8e2d4']) : R.pick(W_SHOES);
+}
+
+// ten: İstanbul halkı açık-buğday ağırlıklı, turist tiplerinde tüm tonlar eşit
+const SKIN_W = [[0, 1], [1, 3], [2, 3], [3, 3], [4, 2.6], [5, 2], [6, 1.5], [7, 1], [8, 0.6], [9, 0.45], [10, 0.35], [11, 0.3]];
+const TOURIST: any = { kruvaziyer: 1, gezgin: 1, turgrubu: 1, vlogcu: 1 };
 function baseLook(R?: any, type?: any, o?: any) {
   const fem = typeof o.fem === 'boolean' ? o.fem : R.chance(o.fem == null ? 0.5 : o.fem);
   const age = pickW(R, o.ages || [['young', 3], ['adult', 5], ['old', 2]]);
-  const L: any = { type, fem, age, skin: R.int(0, 11), props: [], vendor: [], back: null, mobility: null, gait: o.gait || 'normal' };
+  const L: any = { type, fem, age, skin: TOURIST[type] ? R.int(0, 11) : pickW(R, SKIN_W), props: [], vendor: [], back: null, mobility: null, gait: o.gait || 'normal' };
   L.body = pickW(R, age === 'child' ? [['slim', 3], ['mid', 4], ['round', 1.5]] : [['slim', 3], ['mid', 5], ['round', 3]]);
   L.girth = L.body === 'slim' ? R.range(0.88, 0.95) : L.body === 'mid' ? R.range(0.97, 1.04) : R.range(1.1, 1.24);
-  L.height = age === 'child' ? R.range(0.6, 0.74) : (fem ? R.range(0.9, 1.01) : R.range(0.96, 1.08)) * (age === 'old' ? 0.96 : 1);
+  L.height = age === 'child' ? R.range(0.6, 0.74) : (fem ? R.range(0.88, 1.03) : R.range(0.93, 1.11)) * (age === 'old' ? 0.96 : 1);
   L.headScale = age === 'child' ? 1.3 : 1;
   const natural = [[HAIRC.black, 5], [HAIRC.darkbrown, 5], [HAIRC.brown, 3], [HAIRC.chestnut, 2], [HAIRC.auburn, 1], [HAIRC.light, 1], [HAIRC.blond, 0.7]];
-  L.hairColor = age === 'old' ? pickW(R, [[HAIRC.grey, 3], [HAIRC.silver, 3], [HAIRC.white, 2], [HAIRC.darkbrown, 0.6]]) : pickW(R, natural);
+  L.hairColor = age === 'old' ? pickW(R, [[HAIRC.grey, 3], [HAIRC.silver, 3], [HAIRC.white, 2], [HAIRC.darkbrown, 0.6], [HAIRC.auburn, fem ? 2.2 : 0], ['#a0522d', fem ? 1.2 : 0]]) : pickW(R, natural);
+  if (fem && age !== 'old' && age !== 'child' && R.chance(0.14)) L.hairColor = R.pick(['#a0522d', '#c9a063', '#7a3a2a', '#d9b98a']);   // boya: kına, sarı röfle
   L.hair = fem ? pickW(R, [['long', 3], ['bob', 2], ['bun', 2], ['ponytail', 2], ['wavy', 2], ['curly', 1.4], ['afro', 0.8], ['short', 1]])
     : pickW(R, [['short', 5], ['buzz', 2], ['curly', 1.6], ['afro', 0.6], ['none', age === 'old' ? 3 : age === 'adult' ? 0.7 : 0.1]]);
   if (!fem && age !== 'child') { L.mustache = R.chance(age === 'old' ? 0.42 : 0.26); L.beard = R.chance(0.16); }
@@ -1515,11 +1541,15 @@ function baseLook(R?: any, type?: any, o?: any) {
     L.headscarf = pickW(R, o.scarfStyles || [['turban', 1], ['loose', 1], ['yazma', 0.8], ['sport', 0.6]]);
     L.scarfColor = R.pick(SCARF_COLS);
   }
-  L.top = R.pick(CLOTH); L.topStyle = o.top || pickW(R, [['tee', 4], ['shirt', 2.5], ['cardigan', fem ? 1 : 0.3], ['hoodie', age === 'young' ? 1.4 : 0.3], ['jacket', 1]]);
-  L.accent = R.pick(CLOTH); L.accent2 = R.pick(CLOTH);
-  L.bottom = R.pick(PANTS);
+  L.topStyle = o.top || pickW(R, [['tee', 4], ['shirt', 2.5], ['cardigan', fem ? 1 : 0.3], ['hoodie', age === 'young' ? 1.4 : 0.3], ['jacket', 1]]);
+  wardrobe(R, L);
   L.bottomStyle = fem && R.chance(L.headscarf ? 0.5 : 0.3) ? 'skirt' : (age === 'child' || age === 'young') && R.chance(0.12) ? 'shorts' : 'pants';
-  L.shoes = age === 'old' && R.chance(0.4) ? '#e8e2d4' : R.pick(SHOES);
+  if (L.bottomStyle === 'skirt') L.bottom = jit(R, R.pick(W_SKIRT));
+  // desenli üst: denizci çizgisi (beyaz/krem + lacivert/kırmızı), ekose gömlek, ince dik çizgi
+  if (age !== 'old' && (L.topStyle === 'tee' || L.topStyle === 'shirt') && R.chance(0.16)) {
+    if (L.topStyle === 'tee') { L.pattern = 1; L.top = R.pick(['#f4f1ea', '#fbfbf8', '#e9dfc9']); L.accent2 = R.pick(['#2c3e5c', '#2c3e5c', '#c8382e', '#2a2a2f']); }
+    else { L.pattern = R.chance(0.6) ? 3 : 2; L.accent2 = shade(L.top, L.pattern === 3 ? 0.55 : 0.75); }
+  }
   L.face = age === 'child' ? R.pick([8, 13, 2, 0, 5, 9, 12]) : age === 'old' && R.chance(0.6) ? R.pick([7, 11, 14, 4]) : R.int(0, 15);
   L.earrings = fem && R.chance(0.35);
   if (age === 'old') L.elder = true;
@@ -1568,7 +1598,7 @@ const TYPE_GEN: any = {
   kestaneci(R?: any) { const L = baseLook(R, 'kestaneci', { fem: 0.25, ages: [['adult', 3], ['old', 2]], top: 'jacket', gait: 'slow' });
     // 2026-11-08 sahip: kestane arabası komple kaldırıldı; Zeki (kuruyemişçi) arabasız, elde tezgah önünde durur
     hatOn(L, R, ['beanie', 'kasket'], 0.6); return L; },
-  kruvaziyer(R?: any) { const L = baseLook(R, 'kruvaziyer', { ages: [['adult', 3], ['old', 3], ['young', 1]], scarf: 0.2, gait: 'slow' });
+  kruvaziyer(R?: any) { const L = baseLook(R, 'kruvaziyer', { ages: [['adult', 3], ['old', 3], ['young', 1], ['child', 0.5]], scarf: 0.2, gait: 'slow' });
     hatOn(L, R, ['cap', 'bucket', 'cap'], 0.9); R.chance(0.6); L.props.push('camera'); /* musteri-4: tourists always carry a camera */ if (R.chance(0.12)) L.props.push('flag'); if (R.chance(0.3)) L.bottomStyle = L.bottomStyle === 'skirt' ? 'skirt' : 'shorts';
     if (R.chance(0.25)) L.glasses = 'sun'; if (R.chance(0.3)) L.props.push('handbag'); return L; },
   gezgin(R?: any) { const L = baseLook(R, 'gezgin', { ages: [['young', 3], ['adult', 2]], scarf: 0.2 });
@@ -1585,7 +1615,13 @@ const TYPE_GEN: any = {
   isinsani(R?: any) { const L = baseLook(R, 'isinsani', { ages: [['adult', 3], ['young', 1], ['old', 1]], scarf: 0.3, scarfStyles: [['turban', 2], ['loose', 1]], gait: 'fast', top: 'jacket' });
     L.top = '#fbfbf8'; L.accent = R.pick(['#2e3a59', '#3c3a44', '#4a4a55', '#5a4a3a']); L.bottom = L.accent; if (!L.fem || R.chance(0.2)) { L.tie = true; L.accent2 = R.pick(['#c0392b', '#2e4a6b', '#3fb5b0', '#7d6bb0']); }
     L.props.push('briefcase'); if (R.chance(0.4)) L.props.push('phone'); L.shoes = '#2b2522'; return L; },
-  vapuryolcusu(R?: any) { const L = baseLook(R, 'vapuryolcusu', { gait: 'fast', scarf: 0.32 });
+  vapuryolcusu(R?: any) { const L = baseLook(R, 'vapuryolcusu', { gait: 'fast', scarf: 0.32, ages: [['young', 3], ['adult', 5], ['old', 2], ['child', 0.7]] });
+    // yolcu alt tipleri: işçi (baret + fosforlu yelek), koşucu, öğrenci; gerisi sıradan yolcu
+    if (L.age === 'adult' || L.age === 'young') {
+      const k = R.next();
+      if (k < 0.1 && !L.fem) { L.hat = 'helmet'; L.hatColor = R.pick(['#f0c93a', '#fbfbf8', '#e8732a']); L.vest = R.pick(['#ff8a1f', '#d4ef3a']); L.topStyle = 'tee'; L.top = R.pick(['#4a4c53', '#2c3e5c', '#9a9ea3']); L.bottom = R.pick(['#3f5a7d', '#45474d', '#5d6340']); L.shoes = '#5a3d28'; L.gait = 'heavy'; return L; }
+      if (k < 0.17 && !L.headscarf) { L.topStyle = 'tee'; L.top = R.pick(['#e8735a', '#2f5fb0', '#f0c93a', '#3fb5b0', '#fbfbf8']); L.bottomStyle = 'shorts'; L.bottom = R.pick(['#26262b', '#2a3550']); L.shoes = R.pick(['#f2efe8', '#c8382e', '#2f5fb0']); L.props.push('headphones'); L.pattern = 0; L.gait = 'fast'; return L; }
+    }
     const r = R.next(); if (r < 0.3) L.props.push('bag'); else if (r < 0.55) L.props.push('phone'); else if (r < 0.7) L.props.push('handbag'); else if (r < 0.8) L.back = 'pack';
     if (R.chance(0.25)) L.props.push('ticket'); return L; },
   bebekarabali(R?: any) { const L = baseLook(R, 'bebekarabali', { ages: [['adult', 3], ['young', 2]], scarf: 0.32 }); L.mobility = 'stroller'; return L; }
@@ -1606,6 +1642,12 @@ CH.randomLook = function (typeId?: any, rng?: any) {
   if (L.mobility === 'wheelchair' || L.mobility === 'stroller') { L.mobilityProp = null; L.vendor = L.vendor.filter((v?: any) => v === 'tray' || v === 'baglama' || v === 'clarinet' || v === 'darbuka' || v === 'hat'); if (L.back === 'hamal') { L.back = null; L.lean = 0; } }
   if (L.mobility === 'stroller' || L.mobility === 'whitecane' || L.mobility === 'cane') L.props = L.props.filter((p?: any) => !/rod|flag|selfiestick|briefcase|bucket/.test(p));
   if (L.mobilityProp) L.props = L.props.filter((p?: any) => p !== 'briefcase' && p !== 'bucket' && p !== 'map');
+  if (L.age === 'child' && typeId !== 'okul' && typeId !== 'taraftar') {   // aileyle gezen çocuk: yetişkin eşyası taşımaz
+    L.props = L.props.filter((p?: any) => p === 'headphones' || p === 'ticket'); L.vendor = []; L.mobilityProp = null;
+    if (L.mobility === 'stroller' || L.mobility === 'cane') L.mobility = null;
+    if (L.back && L.back !== 'school' && L.back !== 'pack') L.back = R.chance(0.5) ? 'pack' : null;
+    if (L.hat === 'helmet') L.hat = null; L.tie = false; L.lanyard = false; L.gait = 'kid';
+  }
   if (L.mobility === 'cane' || L.mobility === 'whitecane') L.gait = 'slow';
   if (L.mobility === 'wheelchair') L.gait = 'wheel';
   // contract look fields (also usable by makeHero)
@@ -1701,8 +1743,14 @@ CH.makeCrowd = function (scene?: any, maxCount?: any) {
     if (L.mobility === 'whitecane') hr = 4;
     if (L.mobility === 'wheelchair') { hl = hl === 0 || hl === 16 || hl === 6 ? 15 : hl; hr = hr === 0 || hr === 8 ? 15 : hr; }
     P.hl = hl; P.hr = hr;
-    const g = GAIT[L.gait] || GAIT.normal; P.rate = g[0]; P.amp = g[1];
-    P.lean = (L.lean || 0) + (L.elder ? 0.1 : 0);
+    const g = GAIT[L.gait] || GAIT.normal;
+    // kişiye özgü yürüyüş: adım sıklığı, salınım ve duruş (kambur/dik) tohumdan, aynı tip iki kişi aynı yürümesin
+    const h = (k?: any) => { const x = Math.sin(((L.seed || 0) + 1) * (12.9898 + k * 7.31)) * 43758.5453; return x - Math.floor(x); };
+    P.rate = g[0] * (0.9 + 0.2 * h(1)); P.amp = g[1] * (0.86 + 0.28 * h(2));
+    P.lean = (L.lean || 0) + (L.elder ? 0.1 : 0) + (h(3) - 0.35) * (L.age === 'young' ? 0.12 : 0.07);
+    // boşta duruş (eli boşsa): rahat kollar, eller önde kavuşuk (yaşlılarda sık), elde bel
+    const r4 = h(4);
+    P.idle = L.idleArms != null ? L.idleArms : L.age === 'child' ? 0 : L.age === 'old' ? (r4 < 0.3 ? 6 : r4 < 0.45 ? 29 : 0) : r4 < 0.22 ? 29 : r4 < 0.32 ? 6 : r4 < 0.37 ? 23 : 0;
     P.scale = L.height || 1;
     P.headTop = (CB.neckY + (CB.headY - CB.neckY + CB.R * 1.05) * hsK) + (hat ? (hat === 'chef' ? 0.25 : 0.08) : 0) + (vh('tray') ? 0.16 : 0) + (L.hair === 'afro' && !L.headscarf ? 0.08 : 0);
     P.wide = P.mob || vh('chestnut') ? 1.25 : 0.62 * (P.shape[0]);
@@ -1800,6 +1848,7 @@ CH.makeCrowd = function (scene?: any, maxCount?: any) {
           case 'pet': hr = 26; break;
         }
         if (c.sitW > 0.5 && !P.sitLock) { if (hl === 0 || hl === 16) hl = 24; if (hr === 0 || hr === 16) hr = 24; }
+        if (P.idle && c.act === 'idle' && c.spd < 0.05 && c.sitW < 0.1 && c.carryW < 0.1) { if (hl === 0) hl = P.idle; if (hr === 0) hr = P.idle; }
         if (c.mood === 'angry' && c.spd < 0.1 && c.act === 'idle' && freeL && freeR && !c.sitW) { hl = 23; hr = 23; }
         c.actCode = actCode; c.hl = hl; c.hr = hr;
         // keep layer membership in sync with act props (eat/drink)
