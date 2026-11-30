@@ -116,7 +116,7 @@ export type GeyikTur = 'erkek' | 'disi' | 'yavru';
 interface Quad { body: T.Group; neck: T.Group; head: T.Group; earL: T.Group; earR: T.Group; tail: T.Group; up: T.Group[]; kn: T.Group[]; jaw?: T.Group }
 export function makeGeyik(tur: GeyikTur = 'disi', seed = 0): Faune {
   const c = newCtx('geyik-' + tur), mat = lamb(c), young = tur === 'yavru', sc = young ? 0.58 : tur === 'erkek' ? 1.06 : 1;
-  const BACK = young ? '#b07a45' : tur === 'erkek' ? '#9a6638' : '#a8723f', BELLY = '#e4d3b2', LEG = '#8a6038', HOOF = '#2a2018', WHITE = '#f2e9d6';
+  const BACK = young ? '#a87646' : tur === 'erkek' ? '#8d6238' : '#9b6c40', BELLY = '#ddcbaa', LEG = '#8a6038', HOOF = '#2a2018', WHITE = '#f2e9d6';
   const body = piv(c.root, 0, 0.93, 0); const bodyG = piv(body);
   const Tm = new Mix();
   const prof = (z: number) => 1 + 0.1 * Math.exp(-(((z - 0.42) / 0.3) ** 2)) - 0.1 * Math.exp(-((z / 0.35) ** 2)) + 0.07 * Math.exp(-(((z + 0.62) / 0.3) ** 2));
