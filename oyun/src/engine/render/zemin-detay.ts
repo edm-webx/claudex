@@ -87,13 +87,12 @@ if (uZOn > 0.5 && vZW.y < 1.25 && vZN.y > 0.8) {
       mc *= 0.97 + 0.06 * n3;
     }
     diffuseColor.rgb = mix(diffuseColor.rgb, mc, zK);
-    ${cic ? `if (zC == 2 && !(vZW.x > -53.0 && vZW.x < -26.0 && vZW.z > 34.0 && vZW.z < 56.0)) {
+    ${cic ? `if (zC == 2 && !(vZW.x > -53.0 && vZW.x < -26.0 && vZW.z > 34.0 && vZW.z < 56.0) && !(vZW.x > 394.0 && vZW.x < 458.0 && vZW.z > -12.0 && vZW.z < 38.0)) {
       // çiçek benekleri: 0.4 m hücrede seyrek, uzaklaşınca silinir (örtüşme gürültüsü olmasın)
       vec2 g = vZW.xz * 2.6; vec2 ci = floor(g); float h = zH(ci + 3.7);
       float fw = max(fwidth(g.x), fwidth(g.y));
-      // QA-g12: eskiden her 0.4 m hücrede aynı seyreklikte nokta (tekrarlı desen); şimdi çayır yamaları: yamada sık, dışında çok seyrek, yama başına baskın renk
       vec2 pg = vZW.xz * 0.06 + 9.0; float yama = smoothstep(0.5, 0.72, zN(pg)), pk = zH(floor(vZW.xz * 0.03 + 4.0));
-      if (h > 0.975 - 0.2 * yama) {
+      if (h > 0.985 - 0.15 * yama) {
         vec2 ctr = ci + 0.2 + 0.6 * vec2(zH(ci + 11.1), zH(ci + 23.3));
         float r = 0.14 + 0.16 * zH(ci + 5.5), dd = length(g - ctr);
         float a = (1.0 - smoothstep(r - fw, r + fw, dd)) * (1.0 - smoothstep(0.35, 0.8, fw));
@@ -110,7 +109,7 @@ if (zC >= 0) {
   normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz);
 }`);
   };
-  mat.customProgramCacheKey = () => 'zemin4' + force + ds + ns + (cic ? 'c' : '');
+  mat.customProgramCacheKey = () => 'zemin5' + force + ds + ns + (cic ? 'c' : '');
   mat.needsUpdate = true;
 }
 
