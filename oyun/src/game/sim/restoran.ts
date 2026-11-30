@@ -290,6 +290,8 @@ export function installRestoran(K: Kernel, cu: Cu, settle: (c: Customer, items: 
   function fail(t: Ticket, c: Customer | null): void {
     tickets.splice(tickets.indexOf(t), 1);
     const g = G(); g.servis = clamp(g.servis * (1 - SERVIS.weight), 0, 5);
+    // QA 2026-11-27: masaya teslim edilmiş kalemler ödemesiz siliniyordu; kızgın müşteri yediğinin parasını bırakır (bahşiş yok)
+    if (c && c.items.length) { const km = c.seat ? kanatOf(c.seat.table) : null, x = km ? kanatFiyatX(S.stage || 1) * kanatKat(c.seat!.table).adis : 1; if (km) for (const it of c.items) it.priceX = (it.priceX || 1) * x; settle(c, c.items.slice()); }
     if (c) { cu.say(c, rng.pick(ADISYON_LINES.late), 2.5); c.items.splice(0); S.today!.angry++; K.logEv('angry', { type: c.typeId }); gorevSil(c.id); cu.leave(c, true); }
   }
   /** müşterinin bekleyen masa işlerini sil (elde tabak satırları kalır: garson onları başka masaya ya da rafa götürür) */

@@ -131,11 +131,11 @@ export const EGITICI: readonly EgtKart[] = [
 
   // İşçiler
   { id: 'pano', grup: 'isci', baslik: 'İş ve işçi bulma panosu', etiket: 'İş panosu', dis: true,
-    metin: 'İşçileri bu panodan tutarsın. Her adayın huyu, kusuru ve maaşı farklıdır. Panoya birkaç dakikada bir yeni adaylar gelir.',
+    metin: 'İşçileri bu panodan tutarsın. Her adayın huyu, kusuru ve fiyatı farklıdır. Panoya birkaç dakikada bir yeni adaylar gelir.',
     nasil: 'Panonun önünde dur, aday kartları açılır',
     kosul: c => own(c, 'isbul'), hedef: c => c.v.anchors?.job },
   { id: 'ilk_isci', grup: 'isci', baslik: 'İlk işçin geldi', etiket: 'İşçin', dis: true,
-    metin: 'İşçin gerçek biri: kendi yürür, ürün yapar, tezgâha taşır, masa siler. Yorulur ve arada uyuklar, maaşı gün sonunda kasadan çıkar.',
+    metin: 'İşçin gerçek biri: kendi yürür, ürün yapar, tezgâha taşır, masa siler. Yorulur ve arada uyuklar. Maaşı her satıştan pay olarak kesilir, toplamını gün sonu kartında görürsün.',
     kosul: c => (c.v.workers || []).length > 0, hedef: c => c.v.workers?.[0]?.pos },
   { id: 'uyuyan', grup: 'isci', baslik: 'İşçin uyuyakaldı', etiket: 'Zzz', gecici: true,
     metin: 'Uyuyan işçi iş yapmaz. Yanına yürü, uyanıp işine döner.',

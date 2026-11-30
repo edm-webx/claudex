@@ -120,7 +120,10 @@ export function createPanels(deps: PanelsDeps): Panels {
   }
 
   let shownPanel: string | null = null;
-  let shownBoard = false;
+  /** pano modelinin görünür özü: para yerine "yetiyor mu", geri sayım yerine "doldu mu" (her saniye yeniden çizip dokunuşu kaçırmasın) */
+  const panoAnahtar = (m: unknown): string => { const o = m as { money?: number; refreshIn?: number }, para = Number(o.money) || 0;
+    return JSON.stringify(m, (k, v) => (k === 'money' ? undefined : k === 'refreshIn' ? (Number(v) > 0) : (k === 'price' || k === 'refreshCost') && typeof v === 'number' ? [v, para >= v] : v)); };
+  let shownBoard = false, boardKey = '', boardTick = 0, boardRefresh: (() => void) | null = null;
   const lastOverlay: Record<string, unknown> = {};
   let barKey = '';
   let barSig = -1;
@@ -189,9 +192,12 @@ export function createPanels(deps: PanelsDeps): Panels {
       // job board
       if (r.boardOpen && !shownBoard) {
         shownBoard = true;
-        const refresh = () => { const m = models.panelModel('jobBoard', rules()); v2.jobBoard({ ...m, onHire: (id: string) => { send({ kind: 'hireCandidate', id }); setTimeout(refresh, 0); }, onRefresh: () => { send({ kind: 'refreshBoard' }); setTimeout(refresh, 0); }, onClose: () => { send({ kind: 'closeJobBoard' }); } }); };
-        refresh();
-      } else if (!r.boardOpen && shownBoard) { shownBoard = false; if (v2.openId === 'isbul') v2.close(); }
+        const refresh = () => { const m = models.panelModel('jobBoard', rules()); boardKey = panoAnahtar(m); v2.jobBoard({ ...m, onHire: (id: string) => { send({ kind: 'hireCandidate', id }); setTimeout(refresh, 0); }, onRefresh: () => { send({ kind: 'refreshBoard' }); setTimeout(refresh, 0); }, onClose: () => { send({ kind: 'closeJobBoard' }); } }); };
+        boardRefresh = refresh; refresh();
+      } else if (r.boardOpen && shownBoard && boardRefresh && ++boardTick % 60 === 0) {
+        // QA 2026-11-27: pano açıkken para artınca "Para yetmiyor" ve sayaç güncellenmiyordu; model değiştiyse saniyede bir yeniden çiz
+        if (panoAnahtar(models.panelModel('jobBoard', rules())) !== boardKey) boardRefresh();
+      } else if (!r.boardOpen && shownBoard) { shownBoard = false; boardRefresh = null; if (v2.openId === 'isbul') v2.close(); }
       overlays();
     },
     dispose() { /* DOM lives with ui.root */ },

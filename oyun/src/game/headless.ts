@@ -38,6 +38,8 @@ export const SIM_HZ = 30;
 
 export interface SimExtra {
   nav?: Nav | null;
+  /** olay günlüğü sınırı (varsayılan 100000: botlar/testler tüm günlüğü okur); tarayıcı daha düşük verir (QA 2026-11-27, saatlerce oturumda bellek) */
+  maxLog?: number;
   anchors?: (zoneId: string) => Record<string, AnchorDef>;
   /** null = no ambient system; undefined = try C's createAmbient. */
   ambient?: AmbientSystem | null;
@@ -124,7 +126,7 @@ export function createSim(o: SimOpts, extra: SimExtra = {}): SimFull {
     for (const n of Object.keys(m)) { const v = m[n]; if (Array.isArray(v) && v.length === 4 && v.every(x => Number.isFinite(x))) rng.stream(n).setState([v[0], v[1], v[2], v[3]]); }
   };
   applyRngState(state);
-  const bus = createBus<SimEvents>({ maxLog: 100000, clock: () => ({ tick, t: tick * dt }) });
+  const bus = createBus<SimEvents>({ maxLog: extra.maxLog ?? 100000, clock: () => ({ tick, t: tick * dt }) });
   const world: World = createWorld({ log: extra.log });
   const scheduler = createScheduler({ perf: extra.perf, log: extra.log, now: extra.now });
   const agents = world.soa(AGENTS, AGENT_CAP, AGENT_SCHEMA);
@@ -249,6 +251,7 @@ export function createSim(o: SimOpts, extra: SimExtra = {}): SimFull {
         case 'freezeTime': timeFrozen = !!c.on; break;
         case 'setStage': {
           state.stage = Math.max(1, Math.min(5, Math.round(Number(c.stage)) || 1));
+          state.tadilat = null;   // QA 2026-11-27: atlanan aşamada süren tadilatın iskelesi/şantiyesi görünür kalıyordu
           bus.emit('stage', { stage: state.stage });
           break;
         }

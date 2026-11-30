@@ -334,7 +334,7 @@ export async function boot(canvas: HTMLCanvasElement | null): Promise<void> {
   })();
   const simKur = (sv: GameState | undefined) => createSim(
     { seed: seed ?? sv?.seed ?? 1, content, save: sv, startClock: params.time !== undefined ? { hour: params.time } : undefined },
-    { nav, anchors: zones ? (id => zones.anchors(id)) : undefined, perf: P, log, startPos: sv ? undefined : zStart, now: () => platform.clock.now() },
+    { nav, maxLog: 20000, anchors: zones ? (id => zones.anchors(id)) : undefined, perf: P, log, startPos: sv ? undefined : zStart, now: () => platform.clock.now() },
   );
   // QA 2026-11-27: checksum'u geçerli ama oyunu kuramayan kayıt her açılışta #fail veriyordu. Bozuk kayıt kenara yedeklenir,
   // sırayla eski slotlar / günlük yedekler denenir (son iyi kayıt); hiçbiri olmazsa yeni oyun (kayit-kurtar.ts)

@@ -23,12 +23,12 @@ const servis = (n: number) => g('served', n, n + ' müşteriye servis');
 
 /** Sıra: Meydan Kafe > Sahil Bistro > Okul Kantini > Martı Kırtasiye > Tesis Kafeteryası > AVM (şekerci, moda, ...). Ekonomi: tests/sim/acilis.test.ts */
 export const ACILIS: Record<string, AcilisKosul> = {
-  // karşı yaka (üst geçit esnaf seviyesi 3'te açılır: Arsa.seviye). Büfe 3. aşaması 500 bin ₺ ister ve geç gelir: ilk ikisi 2. aşamada, görevle sıralı
+  // karşı yaka (üst geçit esnaf seviyesi 3'te açılır: Arsa.seviye). Büfe 3. aşaması 120 bin ₺ ister (ekonomi2.ts STAGE_COST): ilk ikisi 2. aşamada, görevle sıralı
   k1: { asama: 2, gorev: [servis(500)] },
   k2: { asama: 2, once: 'k1', yildiz: 4, gorev: [servis(1500)] },   // 2026-11-25: vapur kalktı, eski '50 vapur karşıla' yerine servis
   k4: { asama: 3, once: 'k2', gorev: [g('sinav', 3, 'okulda 3 sınav ver'), servis(3000)] },   // okulu tanımadan kantin olmaz
   k3: { asama: 3, once: 'k4', gorev: [g('sinav', 8, 'okulda 8 sınav ver'), g('cleaned', 1500, '1500 masa temizle')] },
-  k6: { asama: 4, once: 'k3', yildiz: 5, gorev: [g('macOyun', 3, 'halı sahada 3 maç oyna')] },   // tesis: sahayı bilen kafeteryayı işletir
+  k6: { asama: 4, once: 'k3', yildiz: 5, gorev: [g('macOyun', 3, 'saha kapısından maç iste, 3 maç oyna')] },   // tesis: sahayı bilen kafeteryayı işletir
   // Martı AVM: zemin kat > 1. kat (yeme-içme) > 2. kat (yemek katı)
   k10: { asama: 5, once: 'k6', gorev: [g('miniPlay', 10, '10 mini oyun oyna')] },   // şekerci: oyun ve şeker
   k7: { asama: 5, once: 'k10', gorev: [g('turistFoto', 15, 'turistler büfeni 15 kez fotoğraflasın')] },   // moda: şöhret
@@ -98,8 +98,8 @@ export function tadilatEksik(id: string, lv: number, d: AcilisDurum): string[] {
   const s = tadilatAsama(id, lv);
   return d.stage < s ? [asamaAd(s)] : [];
 }
-/** Kilit satırı: en çok iki koşul ("🔒 4★ karne + 700 müşteri (212/700)"). */
-export const kilitYazi = (eksik: string[]): string => (eksik.length ? '🔒 ' + eksik.slice(0, 2).join(' + ') + (eksik.length > 2 ? ' …' : '') : '');
+/** Kilit satırı: en çok üç koşul ("🔒 4★ karne + 700 müşteri (212/700)"). */
+export const kilitYazi = (eksik: string[]): string => (eksik.length ? '🔒 ' + eksik.slice(0, 3).join(' + ') + (eksik.length > 3 ? ' …' : '') : '');   // QA 2026-11-27: 3. koşul gizleniyordu
 
 /**
  * Dükkân görevleri (2026-11-22): alınan her dükkânın kendi görev zinciri, sırayla. Sayılar o dükkânın kendi kaydından (Plot: esya, isci,

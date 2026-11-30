@@ -31,7 +31,7 @@ describe('workers', () => {
     sb.step(30);
     expect(sb.host.dirty.size).toBe(0);
   });
-  it('uykucu sleeps and wakes when Sabri walks next to him (x3 boost)', () => {
+  it('uykucu sleeps and wakes when Sabri walks next to him (after a few seconds of sleep, small catch-up boost)', () => {
     const sb = makeSandbox(4);
     addWorker(sb, 'doner', 'uykucu');
     sb.step(5);
@@ -40,7 +40,7 @@ describe('workers', () => {
     expect(sb.events).toContain('workerSleep');
     const r = sb.h.workers.rows()[0];
     sb.player.x = r.x + 0.5; sb.player.z = r.z;
-    sb.step(1);
+    sb.step(4);   // QA 2026-11-27: uyandırma birkaç saniye uykudan sonra (uyku kusuru gerçek)
     expect(sb.events).toContain('wake');
   });
   it('rank up fires at 300 xp', () => {
