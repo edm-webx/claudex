@@ -7,6 +7,7 @@
  * girince kabuk gizlenir, odalar (view/world/ic-mekan-look.ts) bebek evi gibi açılır. Duvarlar AVM / odalar gibi içe bakar (dışarıdan bakınca
  * kaybolur); duvar süsü yalnız duvar düzlemi kameraya dönükken görünür. Saf görünüm, sim yok, ışık eklemez (parlayan küreler).
  */
+import { zeminDetay, ZD } from '../../../engine/render/zemin-detay';
 import * as T from 'three';
 import { Batch, mtx } from '../../../engine/prefab/batch';
 import { OKUL, KOR, HOL, GIRIS_KAPI, SINIR, CIT_KAPI, OKUL_DEKOR, KOR_DEKOR, BASKET, PARK, SEKSEK, OKUL_ODALAR, okulIcinde, okulBinada, okulProgram } from '../../../content/okul-ic';
@@ -56,6 +57,7 @@ function insa(): Yapi {
   const glass = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.35, depthWrite: false });
   const glow = new T.MeshBasicMaterial({ vertexColors: true });
   const wallM = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
+  zeminDetay(solid, { ic: true, alan: OKUL, ds: 0.55, ns: 0.6 }); zeminDetay(wallM, { h: -9, duvar: ZD.siva, dw: 0.3 });   // 2026-11-30 doku
   const add = (b: Batch, m: T.Material, to: T.Object3D = g, cast = true) => { if (!b.empty) { const mesh = b.mesh(m, cast, true); if (m === glass) mesh.renderOrder = 2; to.add(mesh); return mesh; } return null; };
   const sx0 = SINIR.x0, sx1 = SINIR.x1, sz0 = SINIR.z0, sz1 = SINIR.z1;
 

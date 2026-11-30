@@ -250,30 +250,38 @@ stoneTex = tex(512, 512, (g, w, h) => {
     g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x + 5, y + 4, rw - 12, 3);
   }
 });
+/** 2026-11-30 doku: sırlı İznik çinisi (eskiden 256 px düz kare + kalın koyu derz, uzaktan taş blok / arnavut kaldırımı gibi
+ * okunuyordu). Her karo: sırlı zemin, köşelerde dört karoda birleşen kobalt daire, ortada lale rozeti (kobalt yaprak, turkuaz
+ * halka, mercan kırmızısı göbek), ince açık derz ve sır parlaması. Eski (worn): sararmış sır, solgun boya, kılcal çatlak, tek kırık köşe. */
 function tileCanvas(worn: boolean) {
   return (g: G, w: number, h: number) => {
-    const s = w / 2;
+    const s = w / 2, cob = worn ? '#4f6f96' : '#1f4f9a', tur = worn ? '#6fa6a0' : '#2fa7a5', red = worn ? '#b9877c' : '#cf4433';
     for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
-      const x = i * s, y = j * s, deco = (i + j) % 2 === 0;
-      g.fillStyle = worn ? '#e9e0c8' : '#f6f8fb'; g.fillRect(x, y, s, s);
-      if (deco) {
-        g.fillStyle = worn ? '#5f7fa0' : '#1d5fa8';
-        [[0, 0], [s, 0], [0, s], [s, s]].forEach(([a, b]) => { g.beginPath(); g.arc(x + a, y + b, s * 0.22, 0, TAU); g.fill(); });
-        g.fillStyle = worn ? '#6aa8a2' : '#3fb5b0'; g.beginPath(); g.moveTo(x + s / 2, y + s * 0.22); g.lineTo(x + s * 0.78, y + s / 2); g.lineTo(x + s / 2, y + s * 0.78); g.lineTo(x + s * 0.22, y + s / 2); g.fill();
-        g.fillStyle = worn ? '#c9a49a' : '#e0533c'; g.beginPath(); g.arc(x + s / 2, y + s / 2, s * 0.1, 0, TAU); g.fill();
-      }
-      g.strokeStyle = worn ? 'rgba(120,105,80,.8)' : 'rgba(170,185,200,.9)'; g.lineWidth = 3; g.strokeRect(x + 1.5, y + 1.5, s - 3, s - 3);
+      const x = i * s, y = j * s;
+      g.fillStyle = worn ? '#ece4cf' : '#f7f8f6'; g.fillRect(x, y, s, s);
+      g.save(); g.beginPath(); g.rect(x, y, s, s); g.clip();
+      g.fillStyle = cob; [[0, 0], [s, 0], [0, s], [s, s]].forEach(([a, b]) => { g.beginPath(); g.arc(x + a, y + b, s * 0.2, 0, TAU); g.fill(); });
+      g.fillStyle = worn ? '#ece4cf' : '#f7f8f6'; [[0, 0], [s, 0], [0, s], [s, s]].forEach(([a, b]) => { g.beginPath(); g.arc(x + a, y + b, s * 0.12, 0, TAU); g.fill(); });
+      g.fillStyle = tur; [[0, 0], [s, 0], [0, s], [s, s]].forEach(([a, b]) => { g.beginPath(); g.arc(x + a, y + b, s * 0.07, 0, TAU); g.fill(); });
+      const cx = x + s / 2, cy = y + s / 2;
+      g.fillStyle = cob; for (let k = 0; k < 4; k++) { const a = k * PI / 2; g.beginPath(); g.ellipse(cx + Math.cos(a) * s * 0.17, cy + Math.sin(a) * s * 0.17, s * 0.13, s * 0.06, a, 0, TAU); g.fill(); }
+      g.fillStyle = tur; for (let k = 0; k < 4; k++) { const a = k * PI / 2 + PI / 4; g.beginPath(); g.ellipse(cx + Math.cos(a) * s * 0.15, cy + Math.sin(a) * s * 0.15, s * 0.07, s * 0.035, a, 0, TAU); g.fill(); }
+      g.strokeStyle = tur; g.lineWidth = s * 0.025; g.beginPath(); g.arc(cx, cy, s * 0.075, 0, TAU); g.stroke();
+      g.fillStyle = red; g.beginPath(); g.arc(cx, cy, s * 0.045, 0, TAU); g.fill();
+      const gl = g.createLinearGradient(x, y, x + s, y + s); gl.addColorStop(0, 'rgba(255,255,255,.28)'); gl.addColorStop(0.45, 'rgba(255,255,255,0)'); gl.addColorStop(1, 'rgba(0,0,0,.05)');
+      g.fillStyle = gl; g.fillRect(x, y, s, s); g.restore();
+      g.strokeStyle = worn ? 'rgba(150,138,115,.85)' : 'rgba(200,205,210,.95)'; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, s - 2, s - 2);
     }
     if (worn) {
-      g.strokeStyle = 'rgba(70,60,50,.55)'; g.lineWidth = 1.3;
-      for (let i = 0; i < 5; i++) { g.beginPath(); let x = rnd.next() * w, y = rnd.next() * h; g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += rnd.range(-12, 12); y += rnd.range(-12, 12); g.lineTo(x, y); } g.stroke(); }
-      g.fillStyle = '#a49a8a'; g.fillRect(s + 2, 2, s - 4, s * 0.45); // a chipped tile
-      for (let i = 0; i < 10; i++) { const x = rnd.next() * w, y = rnd.next() * h, r = 8 + rnd.next() * 20; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(140,110,60,.22)'); gr.addColorStop(1, 'rgba(140,110,60,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+      g.strokeStyle = 'rgba(90,80,65,.35)'; g.lineWidth = 0.8;
+      for (let i = 0; i < 6; i++) { g.beginPath(); let x = rnd.next() * w, y = rnd.next() * h; g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += rnd.range(-10, 10); y += rnd.range(-10, 10); g.lineTo(x, y); } g.stroke(); }
+      g.fillStyle = '#b8ae9c'; g.beginPath(); g.moveTo(w - 3, 3); g.lineTo(w - 3 - s * 0.22, 3); g.lineTo(w - 3, 3 + s * 0.16); g.fill();   // tek kırık köşe
+      const dg = g.createLinearGradient(0, h * 0.7, 0, h); dg.addColorStop(0, 'rgba(120,95,60,0)'); dg.addColorStop(1, 'rgba(120,95,60,.18)'); g.fillStyle = dg; g.fillRect(0, 0, w, h);
     }
   };
 }
-tileNewTex = tex(256, 256, tileCanvas(false));
-tileWornTex = tex(256, 256, tileCanvas(true));
+tileNewTex = tex(512, 512, tileCanvas(false));
+tileWornTex = tex(512, 512, tileCanvas(true));
 floorTex = tex(128, 128, (g, w, h) => {
   g.fillStyle = '#f3e6cc'; g.fillRect(0, 0, w, h); g.fillStyle = '#d29a6e'; g.fillRect(0, 0, w / 2, h / 2); g.fillRect(w / 2, h / 2, w / 2, h / 2);
   g.strokeStyle = 'rgba(110,70,40,.25)'; g.lineWidth = 2; g.strokeRect(1, 1, w / 2 - 2, h / 2 - 2); g.strokeRect(w / 2 + 1, h / 2 + 1, w / 2 - 2, h / 2 - 2);

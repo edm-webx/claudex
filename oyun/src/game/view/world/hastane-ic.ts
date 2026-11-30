@@ -7,6 +7,7 @@
  * gizli; kameraya bakan duvar yüzleri (-z) kahraman arkalarına geçince kaybolur, odanın içi görünür. Işık eklemez (parlayan
  * malzeme), flaş / yanıp sönme yok.
  */
+import { zeminDetay } from '../../../engine/render/zemin-detay';
 import * as T from 'three';
 import { Batch } from '../../../engine/prefab/batch';
 import { katY } from '../../../content/avm-kat';
@@ -40,7 +41,7 @@ function levha(text: string | string[], bg: string, fg: string, w: number, h: nu
 
 interface Kit { b: Batch; gl: Batch; l: Batch; g: T.Group }
 let MS: { solid: T.MeshStandardMaterial; glow: T.MeshBasicMaterial; celik: T.MeshStandardMaterial } | null = null;
-const mat = () => MS ??= { solid: new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.06 }), glow: new T.MeshBasicMaterial({ vertexColors: true }), celik: new T.MeshStandardMaterial({ color: '#c9ced6', roughness: 0.3, metalness: 0.7 }) };
+const mat = () => { if (!MS) { MS = { solid: new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.06 }), glow: new T.MeshBasicMaterial({ vertexColors: true }), celik: new T.MeshStandardMaterial({ color: '#c9ced6', roughness: 0.3, metalness: 0.7 }) }; zeminDetay(MS.solid, { ic: true, alan: HST, kat: HST.FH, ds: 0.55, ns: 0.6 }); } return MS; };   // 2026-11-30 doku: gerçek vinil/karo döşeme
 type Ciz = (k: Kit, W: number, D: number, it: { c?: string; txt?: string }, o?: HOda) => void;
 
 /* ---------- eşya çizimleri: model +z'ye bakar, W genişlik (x), D derinlik (z), merkez döşemede ---------- */
@@ -281,8 +282,6 @@ function insa(): { g: T.Group; katlar: T.Group[]; kesit: Kesit[]; kapi: T.Object
     // hol + ön bant zemini: açık nane vinil, karolar; holde yön şeritleri (kırmızı acil, yeşil eczane, mavi poliklinik)
     b.box(HOL.x1 - HOL.x0, 0.004, HST.z1 - LOBI_Z1, '#dcebe6', cx, top + 0.002, (LOBI_Z1 + HST.z1) / 2, Z0);
     b.box(HST.x1 - HST.x0, 0.004, LOBI_Z1 - HST.z0, '#e9efee', cx, top + 0.002, (HST.z0 + LOBI_Z1) / 2, Z0);
-    for (let x = HST.x0 + 1.2; x < HST.x1; x += 1.2) b.box(0.015, 0.005, LOBI_Z1 - HST.z0, '#cfdcd8', x, top + 0.003, (HST.z0 + LOBI_Z1) / 2, Z0);
-    for (let z = HST.z0 + 1.2; z < LOBI_Z1; z += 1.2) b.box(HST.x1 - HST.x0, 0.005, 0.015, '#cfdcd8', cx, top + 0.003, z, Z0);
     const serit = [['#d93a3a', -0.25], ['#2f9e5a', 0.0], ['#2f7fd0', 0.25]] as const;
     for (const [c, dx] of serit) { b.box(0.1, 0.006, LOBI_Z1 - HST.z0 - 1.5, c, cx + dx, top + 0.004, (HST.z0 + LOBI_Z1) / 2 + 0.75, Z0); }
     for (const sx of [-1, 1]) b.box(0.12, 0.006, HST.z1 - LOBI_Z1 - 0.6, '#7fb4a8', cx + sx * (HOL.x1 - HOL.x0 - 0.3) / 2, top + 0.004, (LOBI_Z1 + HST.z1) / 2, Z0);

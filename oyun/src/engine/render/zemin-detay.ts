@@ -1,11 +1,14 @@
 /**
- * Zemin detayı (2026-11-08 grafik cilası): Poly Haven CC0 dokularından (public/doku) dünya koordinatıyla yansıtılan
- * renk ve normal detayı. Prefab'ların ortak Lambert malzemesine eklenir; UV gerekmez.
- * - Yalnızca yere yakın (y < 1.25) ve yukarı bakan yüzler etkilenir; çatılar, duvarlar, masalar aynı kalır.
- * - Hangi doku: yüzeyin kendi rengine göre seçilir (koyu gri: asfalt, yeşil: çim, sıcak bej: balıksırtı taş,
- *   açık gri: kilitli parke). `force` ile malzeme başına sabitlenebilir.
- * - Atlas 3x2 hücre (512 px): 0 asfalt, 1 parke, 2 çim, 3 balıksırtı, 4 tahta, 5 kiremit. textureGrad ile hücre
- *   kenarında mip dikişi olmaz.
+ * Zemin detayı (2026-11-08 grafik cilası, 2026-11-30 doku güzelleştirme): Poly Haven CC0 dokularından (public/doku) dünya
+ * koordinatıyla yansıtılan renk ve normal detayı. Malzemeye eklenir; UV gerekmez.
+ * - Zemin: yalnız döşeme yüksekliğindeki (yerel y < h) ve yukarı bakan yüzler. 2026-11-30: otomatik modda h 1.25 -> 0.6;
+ *   eskiden tezgâh, masa ve bank üstleri (1.25 m altı, açık bej) arnavut kaldırımı deseni alıyordu. `kat` verilirse yerel y kat
+ *   yüksekliğine göre katlanır (AVM, hastane, iç mekân odaları: her katın döşemesi).
+ * - Hangi doku: yüzeyin kendi rengine göre seçilir (yeşil: çim, koyu gri: asfalt, doygun ahşap kahve: ahşap döşeme, sıcak bej:
+ *   arnavut kaldırımı / içeride mermer, açık gri: kilitli parke / içeride fayans). `force` ile malzeme başına sabitlenir.
+ * - Duvar: `duvar` verilirse dikey yüzlere (tüm yükseklik) sıva ya da tuğla detayı, yüzün yönüne göre XY / ZY yansıtma.
+ * - Atlas 4x3 hücre (512 px, tools/doku-atlas.py): 0 asfalt, 1 kilitli parke, 2 çim, 3 arnavut kaldırımı, 4 ahşap döşeme,
+ *   5 kiremit, 6 fayans, 7 mermer, 8 kum, 9 toprak, 10 sıva, 11 tuğla. textureGrad ile hücre kenarında mip dikişi olmaz.
  */
 import * as T from 'three';
 
@@ -25,16 +28,29 @@ function load(): void {
   } catch { colTex = null; }
 }
 
-export interface ZeminOpts { force?: number; ds?: number; ns?: number; /** çim yüzeyinde çiçek benekleri (varsayılan: yalnız otomatik seçilen çim) */ cicek?: boolean }
+/** Atlas hücreleri (tools/doku-atlas.py ile aynı sıra). */
+export const ZD = { asfalt: 0, parke: 1, cim: 2, arnavut: 3, ahsap: 4, kiremit: 5, fayans: 6, mermer: 7, kum: 8, toprak: 9, siva: 10, tugla: 11 } as const;
 
-/** Adds world-space ground detail to a Lambert/Standard material (idempotent). */
+export interface ZeminOpts {
+  force?: number; ds?: number; ns?: number; /** çim yüzeyinde çiçek benekleri (varsayılan: yalnız otomatik seçilen çim) */ cicek?: boolean;
+  /** iç mekân renk eşlemesi: açık gri fayans, bej mermer (dışarıda parke / arnavut kaldırımı) */ ic?: boolean;
+  /** döşeme sayılan en yüksek yerel y (varsayılan: otomatik 0.6, force 1.25) */ h?: number;
+  /** kat yüksekliği: yerel y = (y - y0) mod kat */ kat?: number; y0?: number;
+  /** iç mekân eşlemesi yalnız bu XZ kutusunda (bina); dışında dış eşleme (asfalt, çim...) */ alan?: { x0: number; x1: number; z0: number; z1: number };
+  /** dikey yüzlere duvar detayı: hücre (ZD.siva / ZD.tugla) ve güç */ duvar?: number; dw?: number;
+}
+
+/** Adds world-space ground (and optional wall) detail to a Lambert/Standard material (idempotent). */
 export function zeminDetay(mat: T.Material, o: ZeminOpts = {}): void {
   if (!mat || mat.userData.zemin) return;
   mat.userData.zemin = true;
   load();
   pending.add(mat);
-  const force = o.force ?? -1, ds = o.ds ?? 0.8, ns = o.ns ?? 0.9, cic = o.cicek ?? force < 0;
-  const prev = mat.onBeforeCompile;
+  const force = o.force ?? -1, ds = o.ds ?? 0.8, ns = o.ns ?? 0.9, ic = !!o.ic, al = o.alan, cic = o.cicek ?? (force < 0 && (!ic || !!al) && (o.h ?? 0) >= 0);
+  const hMax = o.h ?? (force < 0 ? 0.6 : 1.25), kat = o.kat ?? 0, y0 = o.y0 ?? 0, duvar = o.duvar ?? -1, dw = o.dw ?? 0.35;
+  const f = (v: number) => v.toFixed(3);
+  const icK = !ic ? 'false' : al ? `(vZW.x > ${f(al.x0)} && vZW.x < ${f(al.x1)} && vZW.z > ${f(al.z0)} && vZW.z < ${f(al.z1)})` : 'true';
+  const prev = mat.onBeforeCompile, prevKey = mat.customProgramCacheKey;
   mat.onBeforeCompile = (sh, r) => {
     prev?.call(mat, sh, r);
     sh.uniforms.uZCol = shared.uCol; sh.uniforms.uZNor = shared.uNor; sh.uniforms.uZOn = shared.uOn;
@@ -44,27 +60,30 @@ export function zeminDetay(mat: T.Material, o: ZeminOpts = {}): void {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
 varying vec3 vZW; varying vec3 vZN; uniform sampler2D uZCol; uniform sampler2D uZNor; uniform float uZOn;
-const float Z_SC[6] = float[6](0.25, 0.42, 0.33, 0.5, 0.45, 0.5);
-vec2 zCellUV(int c, vec2 w) { vec2 f = fract(w * Z_SC[c]); f = f * 0.98 + 0.01; return (vec2(float(c % 3), float(1 - c / 3)) + f) / vec2(3.0, 2.0); }
+const float Z_SC[12] = float[12](0.25, 0.42, 0.33, 0.55, 0.8, 0.5, 0.45, 0.38, 0.35, 0.3, 0.45, 0.8);
+vec2 zCellUV(int c, vec2 w) { vec2 f = fract(w * Z_SC[c]); f = f * 0.98 + 0.01; return (vec2(float(c % 4), float(2 - c / 4)) + f) / vec2(4.0, 3.0); }
 float zH(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float zN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(zH(i), zH(i + vec2(1, 0)), f.x), mix(zH(i + vec2(0, 1)), zH(i + vec2(1, 1)), f.x), f.y); }
-vec4 zSample(sampler2D t, int c, vec2 w) { vec2 g = w * Z_SC[c] / vec2(3.0, 2.0); return textureGrad(t, zCellUV(c, w), dFdx(g), dFdy(g)); }`)
+vec4 zSample(sampler2D t, int c, vec2 w) { vec2 g = w * Z_SC[c] / vec2(4.0, 3.0); return textureGrad(t, zCellUV(c, w), dFdx(g), dFdy(g)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-int zC = -1; float zK = 0.0;
-if (uZOn > 0.5 && vZW.y < 1.25 && vZN.y > 0.8) {
+int zC = -1; float zK = 0.0; int zW = -1; vec2 zWuv = vec2(0.0);
+float zy = vZW.y - ${f(y0)}; ${kat > 0 ? `zy = mod(zy + 0.3, ${f(kat)}) - 0.3;` : ''}
+if (uZOn > 0.5 && zy < ${f(hMax)} && vZN.y > 0.8) {
   vec3 c = diffuseColor.rgb; float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
   float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), sat = (mx - mn) / max(mx, 1e-3);
   zC = ${force};
   if (zC < 0) {
-    if (c.g > c.r * 1.12 && c.g > c.b * 1.05) zC = 2;
-    else if (lum < 0.12 && sat < 0.3) zC = 0;
-    else if (c.r > c.g && c.g > c.b && sat > 0.22 && sat < 0.78) zC = 3;
-    else if (sat < 0.25 && lum > 0.15) zC = 1;
+    bool warm = c.r > c.g && c.g > c.b, zIc = ${icK};
+    if (!zIc && c.g > c.r * 1.12 && c.g > c.b * 1.05) zC = 2;
+    else if (lum < 0.12 && sat < 0.3) zC = zIc ? -1 : 0;
+    else if (warm && sat > 0.72 && lum < 0.4 && c.g > c.r * 0.3 && c.g < c.r * 0.65) zC = 4;
+    else if (warm && sat > 0.15 && sat < 0.72) zC = zIc ? 7 : 3;
+    else if (sat < 0.25 && lum > 0.15) zC = zIc ? 6 : 1;
   }
   if (zC >= 0) {
-    zK = smoothstep(1.25, 0.9, vZW.y) * smoothstep(0.8, 0.95, vZN.y);
+    zK = smoothstep(${f(hMax)}, ${f(hMax - 0.25)}, zy) * smoothstep(0.8, 0.95, vZN.y);
     vec3 d = zSample(uZCol, zC, vZW.xz).rgb * 2.0;
-    diffuseColor.rgb *= mix(vec3(1.0), d, ${ds.toFixed(2)} * zK * (zC == 3 ? 0.6 : 1.0));
+    diffuseColor.rgb *= mix(vec3(1.0), d, ${f(ds)} * zK * (zC == 3 ? 0.85 : zC >= 6 ? 0.7 : 1.0));
     // makro değişim: dokunun tekrarını kırar (iki ölçekli gürültü; yüzeye göre ton)
     float n1 = zN(vZW.xz * 0.045), n2 = zN(vZW.xz * 0.21 + 17.0), n3 = zN(vZW.xz * 0.9 + 5.0);
     vec3 mc = diffuseColor.rgb;
@@ -75,13 +94,9 @@ if (uZOn > 0.5 && vZW.y < 1.25 && vZN.y > 0.8) {
     } else if (zC == 0) {
       mc *= 0.84 + 0.3 * n1 + 0.1 * (n3 - 0.5);                                        // asfalt yaması / yağ lekesi
       mc = mix(mc, mc * 0.7, smoothstep(0.62, 0.8, n2) * 0.5);
+    } else if (zC == 4 || zC >= 6) {
+      mc *= 0.95 + 0.1 * n1;                                                           // döşeme: hafif aşınma, iç mekânda leke yok
     } else {
-      if (zC == 3) {   // meydan taşı: doygunluğu kıs, taş taş ton farkı, 4 m'de bir açık derz bandı
-        float l = dot(mc, vec3(0.2126, 0.7152, 0.0722)); mc = mix(vec3(l), mc, 0.78);
-        vec2 bc = floor(vZW.xz * vec2(5.0, 10.0)); mc *= 0.94 + 0.12 * zH(bc);
-        vec2 gj = abs(fract(vZW.xz / 4.0 + 0.5) - 0.5) * 4.0; float gm = min(gj.x, gj.y);
-        mc *= 1.0 + 0.1 * (1.0 - smoothstep(0.03, 0.11, gm)) - 0.16 * (1.0 - smoothstep(0.0, 0.025, gm));
-      }
       mc *= 0.88 + 0.24 * n1;                                                          // taşlar: nem / güneşte solmuş alanlar
       mc = mix(mc, mc * vec3(0.9, 0.88, 0.84), smoothstep(0.6, 0.85, n2) * 0.45);
       mc *= 0.97 + 0.06 * n3;
@@ -91,9 +106,9 @@ if (uZOn > 0.5 && vZW.y < 1.25 && vZN.y > 0.8) {
       // çiçek benekleri: 0.4 m hücrede seyrek, uzaklaşınca silinir (örtüşme gürültüsü olmasın)
       vec2 g = vZW.xz * 2.6; vec2 ci = floor(g); float h = zH(ci + 3.7);
       float fw = max(fwidth(g.x), fwidth(g.y));
-      // QA-g12: eskiden her 0.4 m hücrede aynı seyreklikte nokta (tekrarlı desen); şimdi çayır yamaları: yamada sık, dışında çok seyrek, yama başına baskın renk
-      vec2 pg = vZW.xz * 0.06 + 9.0; float patch = smoothstep(0.5, 0.72, zN(pg)), pk = zH(floor(vZW.xz * 0.03 + 4.0));
-      if (h > 0.975 - 0.2 * patch) {
+      // QA-g12: çayır yamaları: yamada sık, dışında çok seyrek, yama başına baskın renk
+      vec2 pg = vZW.xz * 0.06 + 9.0; float pch = smoothstep(0.5, 0.72, zN(pg)), pk = zH(floor(vZW.xz * 0.03 + 4.0));
+      if (h > 0.975 - 0.2 * pch) {
         vec2 ctr = ci + 0.2 + 0.6 * vec2(zH(ci + 11.1), zH(ci + 23.3));
         float r = 0.14 + 0.16 * zH(ci + 5.5), dd = length(g - ctr);
         float a = (1.0 - smoothstep(r - fw, r + fw, dd)) * (1.0 - smoothstep(0.35, 0.8, fw));
@@ -102,15 +117,26 @@ if (uZOn > 0.5 && vZW.y < 1.25 && vZN.y > 0.8) {
       }
     }` : ''}
   }
-}`)
+}
+${duvar >= 0 ? `if (uZOn > 0.5 && abs(vZN.y) < 0.3) {
+  zW = ${duvar}; zWuv = abs(vZN.x) > abs(vZN.z) ? vZW.zy : vZW.xy;
+  diffuseColor.rgb *= mix(vec3(1.0), zSample(uZCol, zW, zWuv).rgb * 2.0, ${f(dw)});
+}` : ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 if (zC >= 0) {
-  vec3 tn = zSample(uZNor, zC, vZW.xz).xyz * 2.0 - 1.0; tn.xy *= ${ns.toFixed(2)} * zK;
+  vec3 tn = zSample(uZNor, zC, vZW.xz).xyz * 2.0 - 1.0; tn.xy *= ${f(ns)} * zK;
   vec3 wn = normalize(vec3(tn.x, tn.z, tn.y));
   normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz);
-}`);
+}
+${duvar >= 0 ? `if (zW >= 0) {
+  vec3 tn = zSample(uZNor, zW, zWuv).xyz * 2.0 - 1.0; tn.xy *= ${f(dw * 1.6)};
+  vec3 N = normalize(vZN); bool ax = abs(N.x) > abs(N.z);
+  vec3 tu = ax ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0), tv = vec3(0.0, 1.0, 0.0);
+  normal = normalize((viewMatrix * vec4(normalize(N * tn.z + tu * tn.x + tv * tn.y), 0.0)).xyz);
+}` : ''}`);
   };
-  mat.customProgramCacheKey = () => 'zemin3' + force + ds + ns + (cic ? 'c' : '');
+  const key = ['zemin4', force, ds, ns, cic ? 'c' : '', ic ? 'i' : '', al ? [al.x0, al.x1, al.z0, al.z1].join(',') : '', hMax, kat, y0, duvar, dw].join('|');
+  mat.customProgramCacheKey = function () { return prevKey.call(mat) + key; };
   mat.needsUpdate = true;
 }
 
