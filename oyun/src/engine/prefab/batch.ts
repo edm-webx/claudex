@@ -5,6 +5,7 @@
  * `Batch.white` (uv of a white texel) and resolves named regions.
  */
 import * as T from 'three';
+import { tacGeometry } from './tac';
 
 export type UVRect = [number, number, number, number];
 /** Primitive options (v2 names): rx/ry/rz rotation, sx/sy/sz scale, r round radius, s round segments, seg, uv atlas rect, world metres per repeat. */
@@ -106,6 +107,8 @@ export class Batch {
     return this.add(g, c, this.M(x, y, z, o), o);
   }
   ico(r: number, c: ColorLike, x: number, y: number, z: number, o: PrimOpts = {}): this { const g = geoc(`I${r.toFixed(3)}|${o.d || 1}`, () => new T.IcosahedronGeometry(r, o.d || 1)); return this.add(g, c, this.M(x, y, z, o), o); }
+  /** yumuşak ağaç tacı (engine/prefab/tac): radyal normal, topaklı siluet; seed konumdan 4 varyant */
+  tac(r: number, c: ColorLike, x: number, y: number, z: number, o: PrimOpts = {}): this { const sd = Math.abs(Math.round(x * 7 + z * 3)) % 4, g = geoc(`TC${r.toFixed(3)}|${sd}`, () => tacGeometry(r, sd, 2).clone()); return this.add(g, c, this.M(x, y, z, o), o); }
   cone(r: number, h: number, c: ColorLike, x: number, y: number, z: number, o: PrimOpts = {}): this { const seg = o.seg || 12, arc = o.arc ?? TAU; const g = geoc(`K${r.toFixed(3)}|${h.toFixed(3)}|${seg}${arc < TAU ? '|' + arc.toFixed(4) : ''}`, () => new T.ConeGeometry(r, h, seg, 1, false, 0, arc)); return this.add(g, c, this.M(x, y, z, o), o); }
   tor(R0: number, r: number, c: ColorLike, x: number, y: number, z: number, o: PrimOpts = {}): this { const rs = o.rs || 8, ts = o.ts || 20, arc = o.arc || TAU; const g = geoc(`T${R0.toFixed(3)}|${r.toFixed(3)}|${rs}|${ts}|${arc.toFixed(3)}`, () => new T.TorusGeometry(R0, r, rs, ts, arc)); return this.add(g, c, this.M(x, y, z, o), o); }
   lathe(pts: [number, number][], c: ColorLike, x: number, y: number, z: number, o: PrimOpts = {}): this { const seg = o.seg || 14; const key = 'L' + seg + pts.map(p => p[0].toFixed(3) + ',' + p[1].toFixed(3)).join(';'); const g = geoc(key, () => new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), seg)); return this.add(g, c, this.M(x, y, z, o), o); }

@@ -123,7 +123,7 @@ function build(b: Batch, sign: (i: number, x: number, y: number, z: number, w: n
   for (const [x, z, ry] of [[249.0, 1.1, 0], [251.6, 1.1, 0], [244.9 + 0.5, -0.8, Math.PI / 2]] as const) { b.at(x, 0.14, z, ry); b.box(1.6, 0.07, 0.45, '#b07a48', 0, 0.45, 0); b.box(1.6, 0.4, 0.06, '#b07a48', 0, 0.72, -0.22); for (const s of [-1, 1]) b.box(0.07, 0.45, 0.45, '#3b3b3b', s * 0.72, 0.22, 0); b.pop(); }
   for (const [x, z] of [[250.0, 4.4], [258.4, 5.2], [271.0, 5.2], [262.0, 13.9], [276.0, 13.9]] as const) { b.cyl(0.22, 0.2, 0.75, '#2f6a3a', x, 0.52, z, { seg: 10 }); b.cyl(0.24, 0.24, 0.05, '#1f4a2a', x, 0.9, z, { seg: 10 }); }
   // ağaçlar (parkta ve kaldırım çukurlarında)
-  const agac = (x: number, z: number, s = 1) => { b.cyl(0.12 * s, 0.16 * s, 1.8 * s, '#6b4a2e', x, 0.9 * s + 0.14, z, { seg: 7 }); b.sph(1.15 * s, CIM_D, x, 2.4 * s + 0.14, z, { ws: 8, hs: 6, sy: 0.9 } as never); b.sph(0.8 * s, '#86b65e', x + 0.45 * s, 2.9 * s + 0.14, z + 0.2 * s, { ws: 7, hs: 5 } as never); sol(x - 0.25, x + 0.25, z - 0.25, z + 0.25); };
+  const agac = (x: number, z: number, s = 1) => { b.cyl(0.12 * s, 0.16 * s, 1.8 * s, '#6b4a2e', x, 0.9 * s + 0.14, z, { seg: 7 }); b.tac(1.3 * s, CIM_D, x, 2.5 * s + 0.14, z); b.tac(0.9 * s, '#86b65e', x + 0.5 * s, 3.0 * s + 0.14, z + 0.2 * s); sol(x - 0.25, x + 0.25, z - 0.25, z + 0.25); };
   agac(245.6, 4.0); agac(255.3, 4.0, 0.9); agac(245.4, -0.2, 1.1); agac(250.4, -5.0, 1.2); agac(255.4, -1.2, 0.85);
   for (const x of [258, 264.5, 271, 277.6]) { b.box(1.0, 0.16, 1.0, TOPRAK, x + 3.3, 0.15, 4.4); agac(x + 3.3, 4.4, 0.8); }   // arsa önü kaldırım ağaçları (arsa sınırlarının arasında)
   for (const x of [248, 258.6, 269.4, 284.8]) { b.box(1.0, 0.16, 1.0, TOPRAK, x, 0.15, 13.9); }
@@ -142,6 +142,8 @@ function build(b: Batch, sign: (i: number, x: number, y: number, z: number, w: n
     b.box(0.08, 4.3, YZ1 - YZ0 + 0.4, '#16181b', bx + s * 1.6 - s * 4.02, 2.15, (YZ0 + YZ1) / 2);                    // yolun girdiği tünel ağzı (yalnız yol genişliğinde karanlık)
     for (const z of [YZ0 - 0.25, YZ1 + 0.25]) b.box(0.3, 4.4, 0.3, '#b9b3a6', bx + s * 1.6 - s * 4.0, 2.2, z);   // ağız pervazı
     b.box(0.6, 0.5, YZ1 - YZ0 + 4.6, '#a39c8e', ex + s * 0.3, 5.1, (YZ0 + YZ1) / 2);   // köprü kirişi alın yüzü
+    // 2026-11-30 QA-g13: köprü tabliyesi korkuluksuzdu; iki kenarda küpeşte + dikmeler, ağız üstünde yumuşak kemer şeridi
+    { const zc = (YZ0 + YZ1) / 2, hl = (YZ1 - YZ0 + 4.8) / 2 - 0.12; for (const sz of [-1, 1]) { b.box(8, 0.09, 0.09, '#8a8f96', bx, 7.45, zc + sz * hl); b.box(8, 0.06, 0.06, '#8a8f96', bx, 7.05, zc + sz * hl); for (let i = 0; i < 6; i++) b.box(0.08, 0.75, 0.08, '#7a7f86', bx - 3.5 + i * 1.4, 7.1, zc + sz * hl); } }
     for (const z of [YZ0 - 1.9, YZ1 + 1.9]) b.box(0.8, 5.0, 0.8, '#b9b09a', ex + s * 0.4, 2.5, z);
     sol(Math.min(ex, bx - 4), Math.max(ex, bx + 4), -7, YZ0 - 1.2); sol(Math.min(ex, bx - 4), Math.max(ex, bx + 4), YZ1 + 1.2, 25);
   }
@@ -234,8 +236,15 @@ export function createMahalle(d: MahalleDeps): MahalleView {
     }
     // belediye altyapı sahası: betoniyer, el arabası, jeneratör (kit), çöp kamyonu park
     { const s = santiyeKur({ w: 4.0, d: 6.0, plan: { ...SETLER.orta, cit: false, toz: 10 }, iskeleYer: 'yok', cit: false, serit: false }); s.g.position.set(288.0, 0.14, -1.2); root.add(s.g); sites.push({ s, p: () => 0.5 }); }
-    // 2026-11-27: çöp kamyonu modeli dist'te yoktu (görünmez duvar); yerine KayKit istasyon arabası park, çarpıştırıcı gövdeye uyar
-    loadGlb('auto/kk-stationwagon').then(src => { if (!src) return; const g = fitClone(src, 1.6, 4.0, undefined, Math.PI / 2); g.position.set(285.0, 0.14, 1.0); g.rotation.y = 0.1; root.add(g); });
+    // 2026-11-30 QA-g2: çöp kamyonu GLB'si yoktu (önce istasyon arabası park edildi); şimdi kodla çizilen gerçek çöp kamyonu: kabin, yuvarlak kasa, arka kaldırıcı, tekerler
+    { const t = new Batch(), HPI = Math.PI / 2;
+      t.box(1.9, 0.35, 4.3, '#2b2e33', 0, 0.55, 0.0, { r: 0.06 });
+      t.box(1.92, 1.25, 1.35, '#f4f2ec', 0, 1.25, 1.45, { r: 0.14 }); t.box(1.76, 0.5, 0.05, '#bfe3f0', 0, 1.5, 2.13); t.box(0.05, 0.42, 0.7, '#bfe3f0', 0.96, 1.5, 1.6); t.box(0.05, 0.42, 0.7, '#bfe3f0', -0.96, 1.5, 1.6);
+      t.box(2.04, 1.5, 2.7, '#2f8a4a', 0, 1.45, -0.8, { r: 0.22 }); t.box(2.06, 0.14, 2.72, '#ffd23f', 0, 0.98, -0.8, { r: 0.04 });
+      t.box(1.7, 0.95, 0.35, '#5a6068', 0, 1.1, -2.3, { r: 0.08 }); t.box(1.0, 0.5, 0.4, '#2f3a4a', 0, 0.75, -2.5, { r: 0.06 });
+      t.box(0.55, 0.12, 0.22, '#ff7a1a', 0, 1.95, 1.2, { r: 0.04 }); t.box(0.9, 0.16, 0.06, '#e0533c', 0, 0.78, 2.18);
+      for (const [wx, wz] of [[0.95, 1.4], [-0.95, 1.4], [0.95, -1.1], [-0.95, -1.1], [0.95, -1.7], [-0.95, -1.7]]) t.cyl(0.42, 0.42, 0.3, '#1d1d22', wx, 0.42, wz, { rz: HPI, seg: 12 });
+      const m = t.mesh(solidMat()); geos.push(m.geometry); const g = new T.Group(); g.add(m); g.position.set(285.0, 0.14, 1.0); g.rotation.y = 0.1; root.add(g); }
     solid.push({ x0: 284.0, x1: 286.0, z0: -1.1, z1: 3.1 });
     // cadde trafiği: iki şerit, karşılıklı; arabalar köprü altından girip çıkar
     const CARS = ['kk-sedan', 'kk-taxi', 'kk-hatchback', 'kk-stationwagon', 'kk-police'];

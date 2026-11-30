@@ -6,6 +6,7 @@
  * Sim'e yazmaz; tohumlu (Math.random yok).
  */
 import * as T from 'three';
+import { tacGeometry } from '../../../engine/prefab/tac';
 import type { Kit } from '../atolye';
 
 const fr = (x: number) => x - Math.floor(x);
@@ -32,8 +33,8 @@ export function createUzakOrman(kit: Kit, root: T.Group): UzakOrman {
   const coneB = G(new T.ConeGeometry(1.05, 2.4, 7)); coneB.translate(0, 4.6, 0);
   const loPine = G(new T.ConeGeometry(1.5, 5.6, 5)); loPine.translate(0, 2.8, 0);
   const trunkB = G(new T.CylinderGeometry(0.2, 0.3, 2.6, 6)); trunkB.translate(0, 1.3, 0);
-  const crown = G(new T.IcosahedronGeometry(1.9, 1)); crown.scale(1, 0.85, 1); crown.translate(0, 3.9, 0);
-  const loCrown = G(new T.IcosahedronGeometry(1.9, 0)); loCrown.scale(1, 0.85, 1); loCrown.translate(0, 3.9, 0);
+  const crown = G(tacGeometry(1.9, 3, 1).clone()); crown.scale(1, 0.85, 1); crown.translate(0, 3.9, 0);
+  const loCrown = G(tacGeometry(1.9, 3, 0).clone()); loCrown.scale(1, 0.85, 1); loCrown.translate(0, 3.9, 0);
   const mTrunk = kit.mat('#6b4a2e'), mCol = kit.mat('#ffffff'), mCol2 = kit.mat('#ffffff'), mLo = kit.mat('#ffffff'), mLoB = kit.mat('#ffffff');
   const pines = ['#3f7a48', '#2f6e44', '#356c3e', '#2a6040', '#43804c'].map(c => new T.Color(c));
   const broad = ['#5b9a4a', '#6aa84c', '#4d8f55', '#7aae4f', '#88b65a', '#5f9a3e'].map(c => new T.Color(c));

@@ -212,9 +212,19 @@ export function disariPrefabs(): PrefabDef[] {
   // Belgrad Ormanı (16:52 user): oaks and pines, a stone fountain, mangal spots, picnic tables, logs, rocks, a trail
   g('mk.ground.orman', 320, 210, '#6f9e55', 0.014);   // 2026-11-21: bölgenin (780..900) çok ötesine uzanır, kenarda gökyüzü boşluğu görünmez   // 2026-11-21 denetim: kenardaki ağaçların altı boşluk kalmasın (zemin yürünebilir alandan geniş)
   // DNY-10: the trail prefab sat inside the comment above, so the forest had no trails at all
-  g('mk.trail', 84, 3.2, '#b89a6a', 0.02);
-  g('mk.trail.v', 2.4, 20, '#b39466', 0.024); g('mk.trail.v9', 2.4, 9, '#b39466', 0.024); g('mk.trail.v3', 2.2, 3, '#b39466', 0.024);
-  g('mk.orman.yol', ORMAN.yol.w, 3.4, '#a59a88', 0.022);
+  // 2026-11-30 QA-g9: patikalar sert dikdörtgendi; üç katman (çimle karışan dış kuşak, kenar, aşınmış orta) + yuvarlak uçlar + kenarda düzensiz toprak lekeleri
+  const yumusakYol = (id: string, w: number, d: number, color: string, edge: string, blend: string, y: number, blobs = true) => {
+    const alongX = w >= d, L = alongX ? w : d, W = alongX ? d : w, parts: PartDef[] = [];
+    const at = (u: number, v: number): [number, number] => alongX ? [u, v] : [v, u];
+    const cap = (rad: number, yy: number, c: string) => { for (const sg of [-1, 1]) { const [cx, cz] = at(sg * (L / 2 - rad * 0.55), 0); parts.push({ shape: 'cyl', size: [rad, 0.003, rad], pos: [cx, yy - 0.0005, cz], color: c, segments: 16 } as PartDef); } };
+    const lay = (grow: number, yy: number, c: string, shrink: number) => { parts.push(alongX ? plane(L - shrink, W + grow, yy, c, 'ground') : plane(W + grow, L - shrink, yy, c, 'ground')); cap((W + grow) / 2, yy, c); };
+    lay(1.1, y - 0.004, blend, 1.2); lay(0.5, y - 0.002, edge, 0.8); lay(0, y, color, 0.4);
+    if (blobs) for (let i = 0, u = -L / 2 + 1.4; u < L / 2 - 1.4; i++, u += 2.2 + (i * 7 % 5) * 0.3) { const sg = i % 2 ? 1 : -1, v = sg * (W / 2 + 0.12 + (i * 3 % 4) * 0.12), r = 0.32 + (i * 5 % 4) * 0.1, [bx, bz] = at(u, v); parts.push({ shape: 'cyl', size: [r, 0.004, r * 0.8], pos: [bx, y - 0.003, bz], color: i % 3 ? edge : blend, segments: 8 } as PartDef); }
+    defs.push({ id, parts });
+  };
+  yumusakYol('mk.trail', 84, 3.2, '#b89a6a', '#a8935f', '#90a463', 0.02);
+  yumusakYol('mk.trail.v', 2.4, 20, '#b39466', '#a38e5f', '#90a463', 0.024); yumusakYol('mk.trail.v9', 2.4, 9, '#b39466', '#a38e5f', '#90a463', 0.024); yumusakYol('mk.trail.v3', 2.2, 3, '#b39466', '#a38e5f', '#90a463', 0.024, false);
+  yumusakYol('mk.orman.yol', ORMAN.yol.w, 3.4, '#a59a88', '#8f8a76', '#7f9a62', 0.022, false);
   // DNY-10 forest variety: every tree/rock/stump kind is instanced (one draw call per part material for the whole forest)
   defs.push({ id: 'mk.birch', instanced: true, parts: [cyl(0.13, 3.4, 0.17, 0, 1.7, 0, '#ece8de', 8), box(0.3, 0.06, 0.3, 0, 1.0, 0, '#3b3530'), box(0.28, 0.05, 0.28, 0, 2.1, 0, '#3b3530'),
     sph(1.15, 0, 3.9, 0, '#8fc25a', 8), sph(0.9, 0.6, 4.6, 0.3, '#a3cf68', 7), sph(0.85, -0.5, 4.4, -0.4, '#7cb34c', 7)], colliders: [R(0.6, 0.6)] });

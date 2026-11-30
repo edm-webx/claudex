@@ -68,7 +68,9 @@ export function createGulls(env: AgentEnv): GullsSystem {
           const f = g.fly; f.t += dt / f.dur; const k = Math.min(1, f.t), e = easeInOut(k);
           a.x = f.from.x + (f.to.x - f.from.x) * e; a.z = f.from.z + (f.to.z - f.from.z) * e;
           a.y = f.from.y + (f.to.y - f.from.y) * e + Math.sin(k * Math.PI) * 2.2;
-          a.rot = Math.atan2(f.to.x - f.from.x, f.to.z - f.from.z); a.act = 'fly';
+          a.rot = Math.atan2(f.to.x - f.from.x, f.to.z - f.from.z);
+          // QA-g6: tünekte/yerde kanat açık "uçuş" pozu görünüyordu; kalkış ve iniş ayrı pozlarda (papağan gibi), iniş yalnız alçak hedefte
+          a.act = k < 0.15 && f.from.y < 3 ? 'takeoff' : k > 0.85 && f.to.y < 3 ? 'land' : 'fly';
           if (k >= 1) { const cb = f.onLand; g.fly = null; g.mode = 'stand'; a.act = 'stand'; a.y = f.to.y; if (cb) cb(g); }
           a.speed = Math.hypot(a.x - ox, a.z - oz) / dt;
           continue;

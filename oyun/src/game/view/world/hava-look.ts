@@ -13,6 +13,7 @@
  * rebuilds); no colliders, no nav edits. Allocation-free per frame except label strings.
  */
 import * as T from 'three';
+import { tacGeometry } from '../../../engine/prefab/tac';
 import type { Vec2, Vec3, ScreenPt, SoAStore } from '../../../engine/api';
 import type { Rules } from '../../sim/state';
 import { havaApi, type HavaView } from '../../sim/hava';
@@ -158,7 +159,7 @@ export function createHavaLook(d: HavaLookDeps): HavaLookView {
   const roof = new T.Mesh(G(new T.BoxGeometry(1, 1, 1)), capMat); roof.visible = false; pier.add(roof);
   let roofKey = '';
   // seasonal tree crowns (promenade park trees, same spots as pier.ts tree())
-  const crownGeo = G(new T.IcosahedronGeometry(1, 1));
+  const crownGeo = G(tacGeometry(1, 0, 2).clone());
   const crowns: T.InstancedMesh = new T.InstancedMesh(crownGeo, M(new T.MeshLambertMaterial({ color: '#ffffff' })), 60);
   crowns.instanceColor = new T.InstancedBufferAttribute(new Float32Array(60 * 3), 3); crowns.frustumCulled = false; crowns.visible = false; pier.add(crowns);
   // Faz 2 (clipping/ağaç): the crowns floated with no trunk; one trunk per tree under its crown

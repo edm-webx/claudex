@@ -18,8 +18,7 @@ describe('ürün modelleri', () => {
     const imza = new Map<string, string[]>();
     for (const id of YEMEK_IDS) { const { b } = tri(id); let hc = 0; for (let i = 0; i < b.c.length; i++) hc = (hc * 31 + Math.round(b.c[i] * 255) + Math.round(b.p[i] * 1000)) | 0; const k = b.p.length + ':' + hc; imza.set(k, [...(imza.get(k) || []), id]); }
     const ayni = [...imza.values()].filter(v => v.length > 1).map(v => v.join('='));
-    // bilerek paylaşılan tarifler (aynı ürün farklı dükkânda)
-    const IZIN = ['kola=kolaz=d_kolaz', 'soda=d_soda', 'gazoz=d_gazoz=gazoz_t', 'serpme_kahvalti=serpme', 'mercimek_corbasi=mercimek', 'iskender=dayi_iskender', 'izgara_kofte=kofte', 'kofte_k=kofte_t', 'limonata=limonata_k', 'kunefe=kunefe_b', 'citir_patates=patates_kizartma', 'karisik_kumpir=kumpir=kumpir_t'];
+    const IZIN: string[] = [];   // QA-g4 (2026-11-30): artık hiçbir kimlik başka bir kimlikle aynı modeli paylaşmaz
     expect(ayni.filter(a => !IZIN.includes(a))).toEqual([]);
   });
 });

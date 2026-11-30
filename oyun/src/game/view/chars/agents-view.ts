@@ -130,9 +130,15 @@ export function createAgentsView(deps: AgentsViewDeps): AgentsView {
       // AVM: kahraman hangi kattaysa üst katlar kesik çizilir; o katlardaki işçi/müşteri de gizlenir (yoksa bina dışında havada görünürler)
       const pl = deps.player(), avmIc = avmIcinde(pl, 2), avmUst = avmIc ? katY(pl.kat || 0) + 1 : 0, avmAlt = avmIc ? katY(pl.kat || 0) - 1 : 0;
       const hstIc = hstIcinde(pl, 2), hstY = hstIc ? katY(pl.kat || 0) : 0;   // Devlet Hastanesi: yalnız kahramanın katı (+ merdiven boşluğundan bir alt kat)
+      // QA-g7: panoda bekleyen birkaç işçi simde aynı noktada durur; yalnız çizimde 0.65 m çemberde dağıtılır (sim konumu değişmez: aşama botu kıyas taşıdığı için)
+      const yayil = new Map<Row, [number, number]>();
+      { const dur: Row[] = []; for (const r of rows.values()) if (!r.animal && r.a.kind === 'worker' && r.a.speed < 0.05 && r.a.y < 0.5) dur.push(r);
+        const used = new Set<Row>();
+        for (const r0 of dur) { if (used.has(r0)) continue; const kume = dur.filter((q) => !used.has(q) && Math.hypot(q.a.x - r0.a.x, q.a.z - r0.a.z) < 0.45); kume.forEach((q) => used.add(q)); if (kume.length < 2) continue;
+          kume.forEach((q, i) => { const ang = i / kume.length * Math.PI * 2 + 0.6; yayil.set(q, [Math.cos(ang) * 0.65, Math.sin(ang) * 0.65]); }); } }
       for (const r of rows.values()) {
-        const a = r.a, h = r.h;
-        const x = a.px + (a.x - a.px) * alpha, z = a.pz + (a.z - a.pz) * alpha, y = a.py + (a.y - a.py) * alpha;
+        const a = r.a, h = r.h; const yy = yayil.get(r);
+        const x = a.px + (a.x - a.px) * alpha + (yy ? yy[0] : 0), z = a.pz + (a.z - a.pz) * alpha + (yy ? yy[1] : 0), y = a.py + (a.y - a.py) * alpha;
         const rot = lerpAngle(a.prot, a.rot, alpha);
         h.setPose({ x, z }, rot);
         h.object.position.y = y;
