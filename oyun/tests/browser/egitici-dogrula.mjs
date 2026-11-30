@@ -21,8 +21,9 @@ for (const [vw, vh] of BOYUT) {
   await p.waitForFunction(() => window.__marti?.ready?.(), null, { timeout: 120000 });
   await p.evaluate(() => window.__marti.play('sabri')); await p.evaluate(() => window.__marti.renderFrames(2, 0.1));
   await kulisKapat(p, 'Olcum');
-  await p.evaluate(() => { const M = window.__marti; M.setTime(13); M.step(2); M.simCmd('money', 2e6); M.simCmd('level', 12); for (let i = 0; i < 2; i++) { M.simCmd('hire'); M.step(1); }
+  await p.evaluate(() => { const M = window.__marti; M.setTime(13); M.step(2); M.simCmd('money', 2e6); M.simCmd('level', 12); M.openJobBoard?.(); M.refreshBoard?.(); M.step(1); for (let i = 0; i < 2; i++) { M.simCmd('hire'); M.step(1); }
     M.command({ kind: 'esnafim', op: 'done' }); M.step(1); M.skipCeremony?.(); M.collectWelcome?.(); M.closeJobBoard?.(); M.closePanel?.(); for (let i = 0; i < 40; i++) M.step(1); });
+  console.log(vw + 'x' + vh, 'kurulum', JSON.stringify(await p.evaluate(() => { const st = window.__marti.state(); return { isci: (st.workers || []).length, kare: (st.pads || []).map(q => q.key).join(',') }; })));
   for (const id of ids) {
     const r = await p.evaluate(async id => {
       const M = window.__marti, E = M.egitici(); E.kapat?.();

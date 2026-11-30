@@ -59,7 +59,7 @@ const CSS = `
 @keyframes egPulse{50%{transform:translate(-50%,-50%) scale(1.07);opacity:.75}}
 .eg-lbl{position:absolute;transform:translate(-50%,-100%);background:#ffd23f;color:#3b2a20;border:2px solid #3b2a20;box-shadow:0 3px 0 rgba(59,42,32,.4);border-radius:99px;padding:5px 12px;font:800 15px/1 var(--body,Nunito,sans-serif);white-space:nowrap;pointer-events:none}
 .eg-pz{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#fff6e6;color:#3b2a20;border:2px solid #3b2a20;border-radius:99px;padding:6px 14px;font:800 13px/1 var(--body,Nunito,sans-serif);letter-spacing:.08em;pointer-events:none}
-.eg-card{position:absolute;top:50%;width:min(390px,calc(100vw - 32px));max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow-y:auto;background:#fffaf1;border:3px solid #3b2a20;border-radius:20px;box-shadow:0 8px 0 rgba(59,42,32,.45);overflow:hidden;transform:translateY(-50%) rotate(1deg);transition:transform .25s ease-out}
+.eg-card{position:absolute;top:50%;width:min(390px,calc(100vw - 32px));max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);background:#fffaf1;border:3px solid #3b2a20;border-radius:20px;box-shadow:0 8px 0 rgba(59,42,32,.45);overflow-x:hidden;overflow-y:auto;transform:translateY(-50%) rotate(1deg)}
 .eg-card.sag{right:max(40px,env(safe-area-inset-right,0px))}.eg-card.sol{left:max(40px,env(safe-area-inset-left,0px));transform:translateY(-50%) rotate(-1deg)}
 .eg-card.sus{top:calc(8px + env(safe-area-inset-top,0px));transform:none}
 .eg-card.alt{top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%)}
@@ -85,7 +85,7 @@ const CSS = `
 .eg-ov.kisa .eg-awn{height:22px;-webkit-mask-size:100% 11px,22px 22px;mask-size:100% 11px,22px 22px;background:repeating-linear-gradient(90deg,#e0533c 0 22px,#fff6e6 22px 44px)}
 .eg-ov.kisa .eg-in{padding:8px 14px 12px;gap:7px}
 .eg-ov.kisa .eg-h{font-size:21px}.eg-ov.kisa .eg-p{font-size:14px;line-height:1.35}.eg-ov.kisa .eg-how{padding:6px 9px;font-size:12.5px}
-.eg-ov.kisa .eg-pz{top:calc(6px + env(safe-area-inset-top,0px));font-size:11px;padding:4px 10px}
+.eg-ov.kisa .eg-pz{top:calc(6px + env(safe-area-inset-top,0px));left:12px;transform:none;font-size:11px;padding:4px 10px}.eg-ov.kisa.pzsag .eg-pz{left:auto;right:12px}
 .eg-ov.kisa .eg-btn{font-size:17px;padding:9px 18px;min-height:44px}.eg-ov.kisa .eg-skip{min-height:36px;padding:10px 4px}
 .eg-ov.coklu{pointer-events:none}.eg-ov.coklu .eg-card,.eg-ov.coklu .eg-lbl{pointer-events:auto}
 @media (prefers-reduced-motion:reduce){.eg-ring{animation:none}.eg-ov{transition:none}}
@@ -207,8 +207,8 @@ export function createEgitici(d: EgiticiDeps): EgiticiView {
     };
     const siralama = tercih === 'alt' ? ['alt', 'sag', 'sol', 'sag sus', 'sol sus'] : tercih === 'sol' ? ['sol', 'sag', 'sol sus', 'sag sus', 'alt'] : ['sag', 'sol', 'sag sus', 'sol sus', 'alt'];
     const simdiki = siralama.find(k => { const [yan, sus] = k.split(' '); return card.classList.contains(yan) && card.classList.contains('sus') === !!sus; });
-    for (const yer of simdiki ? [simdiki, ...siralama.filter(k => k !== simdiki)] : siralama) if (dene(yer)) return;
-    dene(tercih);
+    for (const yer of simdiki ? [simdiki, ...siralama.filter(k => k !== simdiki)] : siralama) if (dene(yer)) { ov.classList.toggle('pzsag', card.classList.contains('sol')); return; }
+    dene(tercih); ov.classList.toggle('pzsag', card.classList.contains('sol'));
   }
 
   function ac(k: EgtKart, tekrar: boolean): void {
