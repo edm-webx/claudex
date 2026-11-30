@@ -5,7 +5,8 @@
  */
 import { P, TIP_FRAC, decorKeyif } from '../../content/economy';
 import { yetenekFxOf } from './yetenek';
-import { MALIYET, BONUS_MIN, BONUS_FRAC, KAYNAKLAR, fmtTL } from '../../content/ekonomi2';
+import { MALIYET, BONUS_MIN, BONUS_FRAC, KAYNAKLAR, USTA, fmtTL } from '../../content/ekonomi2';
+import { ustaAktif } from './usta';
 import { price } from '../../content/products';
 import { RANKS, rankOf } from '../../content/ranks';
 import { TRAITS } from '../../content/traits';
@@ -74,6 +75,11 @@ export function installEconomy(K: Kernel, addMoneyTo: (pile: MoneyStack[], v: nu
     let mult = K.venueMult() * streakMult(st) * (1 + yetenekFxOf(K.rt).price);   // class skill (yetenek.ts)
     const hit = c ? setHit(c.set, c.got) : null;
     if (hit) mult *= hit.x;
+    const usta = ustaAktif(rt, S);   // usta tezgâhta: oyuncu kendi eliyle çalışıyor (sim/usta.ts)
+    if (usta) {
+      mult *= 1 + USTA.fiyat;
+      if (!S.tut.ustaIlk) { S.tut.ustaIlk = 1; K.toast('Usta tezgâhta! Sen de servis yaptıkça müşteri artar, satış +%' + Math.round(USTA.fiyat * 100) + '.', 'good'); }
+    }
     let siftah = false;
     if (S.siftahDate !== (S.calendar || 'x')) { S.siftahDate = S.calendar || 'x'; siftah = true; mult *= P.SIFTAH_X; }
     let value = sum * mult;
@@ -86,7 +92,7 @@ export function installEconomy(K: Kernel, addMoneyTo: (pile: MoneyStack[], v: nu
       (w as { paidToday?: number }).paidToday = ((w as { paidToday?: number }).paidToday || 0) + wage; value -= wage;
     });
     const cost = costOf(items);
-    { const t = T(); t.sales = (t.sales || 0) + value; t.cost = (t.cost || 0) + cost; }
+    { const t = T() as { sales?: number; cost?: number; usta?: number }; t.sales = (t.sales || 0) + value; t.cost = (t.cost || 0) + cost; if (usta) t.usta = (t.usta || 0) + sum * mult * USTA.fiyat / (1 + USTA.fiyat); }
     value = Math.max(1, Math.round(value - cost));
     S.today!.customers++; S.week.customers = (S.week.customers || 0) + 1;
     K.stat('sales'); K.stat('served');

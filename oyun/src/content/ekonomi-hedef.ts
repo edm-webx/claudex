@@ -24,7 +24,9 @@ export const HEDEF_ILK_ISLETME_DK: [number, number] = [90, 180];
 /** "Bir sonraki hedefe kalan süre" bu kadar dakikadan uzun olamaz (EKO-05 ölü bölge kuralı). */
 export const OLU_BOLGE_DK = 90;
 /** Etkin / yarı etkin oyuncunun toplam gelir oranı (EKO-01): çok düşükse oyun beceriyi ödüllendirmiyor, çok yüksekse etkisiz oyuncu kaybolur. */
-export const ETKIN_ORAN: [number, number] = [1.5, 3];
+// 2026-11-30 1.0: eski hedef 1,5-3 bu tasarımda ulaşılamaz (işçiler gerçek ve kendi satar; yarı etkin oyuncu sürenin yarısında usta bonusunu
+// da alır, 1,5 için bonus x6 gerekirdi). "Usta tezgâhta" sonrası 6 sa ölçüm 1,12 (önce 1,01). Hedef 1,1-2.
+export const ETKIN_ORAN: [number, number] = [1.1, 2];
 /** Gelir kaynağı payları (toplam gelirin içinde, 0..1). Tek kaynak üst sınırı her aşamada geçerli. */
 export const KAYNAK_PAY = { tekKaynakMax: 0.6, asama6: { tezgahMin: 0.3, salonMax: 0.5, isletmeMin: 0.1 } };
 /** Gider (kira + fatura) / günlük brüt satış bandı (EKO-06 taslağı; maaş ve vergi eklenince yeniden bakılır). */

@@ -26,6 +26,11 @@ export const VENUE = { perStage: 0.04, perPlaque: 0.05, perStar: 0.02, siklikMax
 export const STREAK = { step: 0.025, max: 4 };          // Sıcak Tezgah: at most +10 %
 export const SIFTAH_X = 1.5;
 /**
+ * Usta tezgâhta (sim/usta.ts, 2026-11-30 1.0): oyuncu son `pencereS` sn içinde kendi eliyle iş yaptıysa müşteri gelişi x(1+gelis),
+ * satış değeri x(1+fiyat). Ölçüm öncesi: yarı etkin / etkin gelir oranı 1,01 (işçiler talebin hepsini karşılıyordu, elle oynamanın ödülü yoktu).
+ */
+export const USTA = { pencereS: 12, fiyat: 0.15, gelis: 0.25 };
+/**
  * EKO-02: yalnız rastgele küçük bonuslar (bozuk para, kedi, şemsiye, dekor bahşişi) günlük tavana tabidir:
  * tavan = max(BONUS_MIN, BONUS_FRAC x günlük hedef geliri). Günlük hedef geliri = dünkü kazanç ile bugünkü satışın büyüğü,
  * yani gün başında (satış 0) tavan 250'ye düşmez. Dünden kullanılmayan pay (en çok bir günün tavanı kadar) devreder.
@@ -56,7 +61,9 @@ export const KEPENK2: [number, number][] = [[1, 0.02], [2, 0.03], [3, 0.04], [4,
 // k6'dan tadilata boşluk ~120 -> ~74 dk. Aşama 2/3/4 varışı değişmedi (34/93/322 dk). Bant değişmedi.
 // 2026-11-28 denetim: tam oyun botu aşama 9'da 300M için 150 dk+ ilerlemesiz kaldı (tıkanma; aşama 9 geliri ~0,3M/dk, hedef aralık 9->10 = 600 dk).
 // Aşama 10: 300M -> 170M. 2026-11-29 tekrar: 170M ile bot 3376. dk 128M ile tıkandı -> 120M.
-export const STAGE_COST = [0, 25000, 120000, 650000, 3400000, 6000000, 30000000, 60000000, 110000000, 120000000];
+// 2026-11-30 1.0 (usta tezgâhta sonrası, TAM tohum 11): aşama 7-10 hedefin %11-19 üstündeydi (her aralık ~10-11 sa, toplam 57,4 sa) ->
+// aşama 7/8/9 30M/60M/110M -> 24M/48M/90M. Aşama 3'ü 135k yapmak denendi: bot 3->4'te 250 -> 570 dk'ya kaydı (para dükkânlara dağıldı), 120k'da kaldı.
+export const STAGE_COST = [0, 25000, 120000, 650000, 3400000, 6000000, 24000000, 48000000, 90000000, 120000000];
 export const STAGE_TIME_S = [0, 90, 300, 900, 1800, 2400, 3000, 3600, 4200, 4800];
 /** Stage income multiplier shown on the tadilat card (flat now, the growth is capacity). */
 export const STAGE_MULT = [1, 1.04, 1.08, 1.12, 1.16, 1.2, 1.24, 1.28, 1.32, 1.36];

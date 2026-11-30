@@ -15,7 +15,7 @@ export interface GunSonuModel {
   src?: Record<string, number>;
   // BUF-26 kalemler (karne.ts endDay): hepsi opsiyonel, eski kayıt/test modeliyle de açılır
   brut?: number; birimMaliyet?: number; kisiler?: { ad: string; maas: number; bahsis: number }[]; salon?: { gelir: number; misafir: number }; yan?: number;
-  gider?: { kira: number; fatura: number; odenen: number; ertelendi: number }; netKar?: number; masa?: { servis: number; bekleS: number };
+  gider?: { kira: number; fatura: number; odenen: number; ertelendi: number }; netKar?: number; usta?: number; masa?: { servis: number; bekleS: number };
   isletme?: { toplam: number; odenen: number; satirlar: { ad: string; tutar: number; odenen: number }[] };
   hijyen?: { not?: string | number; mufettis?: string; marti?: number };
 }
@@ -76,6 +76,7 @@ export function createGunSonu(deps: { root: HTMLElement; rules: () => Rules | nu
     if (m.maas) parts.push(row(`Personel maaşı (${m.ekip || kisiler.length} kişi)`, eksi(m.maas)));
     for (const k of kisiler) if (k.maas > 0 || k.bahsis > 0) parts.push(row(esc(k.ad), `<b>${fmtMoney(k.maas)}${bahsisKisi(k)}</b>`, 'sub'));
     if (m.bahsis && m.bahsis.toplam > 0) parts.push(`<div class="gs-not">Bahşiş kumbarası ${fmtMoney(m.bahsis.toplam)}: ${m.bahsis.kisi} kişiye eşit paylaşıldı, kasandan çıkmaz.</div>`);
+    if (m.usta && m.usta >= 1) parts.push(row('Sen tezgâhtayken fazladan (brüte dahil)', `<b class="gs-arti">+${fmtMoney(m.usta)}</b>`, 'sub'));
     if (m.salon && m.salon.gelir > 0) parts.push(row(`Salon ve teras masaları (${m.salon.misafir} misafir, brüte dahil)`, `<b>${fmtMoney(m.salon.gelir)}</b>`));
     if (m.yan && Math.abs(m.yan) >= 1) parts.push(row('Ödüller ve görevler', `<b class="${m.yan < 0 ? 'gs-eksi' : 'gs-arti'}">${m.yan < 0 ? '−' : '+'}${fmtMoney(Math.abs(m.yan))}</b>`));
     parts.push(row('Günün cirosu (net)', `<b>${fmtMoney(m.earned)}</b>`, 'tot'));
