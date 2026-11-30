@@ -24,6 +24,6 @@ for (const r of realms) {
   const tag = async (n, secs, cam) => { await p.evaluate(([s, cam]) => { const M = window.__marti; for (let k = 0; k < s * 5; k++) { M.step(0.2); M.renderFrames(1, 0.2); } if (cam) M.camera(cam); for (let k = 0; k < 6; k++) { M.step(0.05); M.renderFrames(2, 0.1); } }, [secs, cam]); await p.waitForTimeout(250); await p.screenshot({ path: join(out, `${r}-${n}.png`), timeout: 300000 }); console.log('ok', r, n); };
   const cam = { x: sx + 2, z: sz + 2, zoomRaw: Number(process.env.ZOOM || 0.6), yaw: Number(process.env.YAW || 0) * Math.PI / 2, tilt: Number(process.env.TILT || 0.9) };
   await tag('geliyor', 2, cam); await tag('durakta', 5, cam);
-  await tag('gidiyor', 17, cam);
+  await tag('gidiyor', 19, cam); await tag('gitti', 3, cam);
 }
 await b.close(); srv.close(); process.exit(0);
