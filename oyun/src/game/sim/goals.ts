@@ -21,6 +21,14 @@ import { padDef } from '../../content/pads';
 import { KIOSK_STAGES } from '../../content/stages';
 import { PRODUCTS, PRODUCT_IDS } from '../../content/products';
 import { clamp, fmtMoney } from './util';
+import { GAME_DAY_S } from '../../engine/api';
+
+/** Kalan tadilat süresini oyun dilinde söyle: günse gün, değilse dakika (ham saniye yok). */
+export const kalanSure = (s: number): string => {
+  const g = s / GAME_DAY_S;
+  if (g >= 1) return 'yaklaşık ' + (Math.round(g * 2) / 2).toLocaleString('tr-TR') + ' oyun günü';
+  return Math.max(1, Math.ceil(s / 60)) + ' dk';
+};
 import { realmAt } from '../../content/realm';
 import { durumOf, siradaki, acilisEksik, acilisOran } from '../../content/acilis';
 import { icOfArsa } from '../../content/ic-mekan';
@@ -115,7 +123,7 @@ export function installHedef(r: Rules): HedefApi {
     if (st.tadilat) {
       const t = st.tadilat as unknown as { left?: number; total?: number };
       const frac = t.total ? clamp(1 - (t.left || 0) / t.total, 0, 1) : 0;
-      out.push({ key: 'tadilat', label: 'Tadilat sürüyor', sub: Math.ceil(t.left || 0) + ' sn kaldı, ustalar çayda', cost: 0, have: 0, frac, ready: false, pinned: false, canPin: false, go: '' });
+      out.push({ key: 'tadilat', label: 'Tadilat sürüyor', sub: kalanSure(t.left || 0) + ' kaldı, ustalar çayda', cost: 0, have: 0, frac, ready: false, pinned: false, canPin: false, go: '' });
       return out;
     }
     const pads = rt.pads.slice().sort((a, b) => a.price - b.price);
@@ -123,7 +131,7 @@ export function installHedef(r: Rules): HedefApi {
       const d = padDef(p.key); if (!d || p.price <= 0) continue;
       const paid = Number(st.padPaid[p.key]) || 0, have = paid + money;
       const label = d.kind === 'tadilat' ? 'Tadilat: ' + ((KIOSK_STAGES[st.stage] && KIOSK_STAGES[st.stage].short) || 'yeni büfe') : d.label.charAt(0) + d.label.slice(1).toLocaleLowerCase('tr');
-      out.push({ key: 'pad.' + p.key, label, sub: have >= p.price ? 'Hazır! Sarı kareye yürü' : d.sub, cost: p.price, have, frac: clamp(have / p.price, 0, 1), ready: have >= p.price, pinned: false, canPin: true, go: '' });
+      out.push({ key: 'pad.' + p.key, label, sub: have >= p.price ? 'Hazır! Sarı kareye yürü' : d.kind === 'tadilat' && have >= p.price / 2 ? 'Kendin kurarsan şimdi yetiyor: yarı fiyat, iki kat süre' : d.sub, cost: p.price, have, frac: clamp(have / p.price, 0, 1), ready: have >= p.price, pinned: false, canPin: true, go: '' });
     }
     // holding yolu (content/acilis.ts): sıradaki dükkânın koşulları, çubuk = koşulların tamamlanan payı; hepsi tamamsa para
     {

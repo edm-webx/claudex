@@ -105,12 +105,20 @@ export function createKafe(env: AgentEnv, rt: Record<string, unknown>): KafeSyst
   const istasyonNoktasi = (r: Room, ist: IstasyonId, idx: number): Vec2 => { const g = geom(r), a = istasyonA(r, ist); return g.P(Math.max(g.cu + 0.2, Math.min(g.endU - 0.6, a + idx * 0.35)), -g.arka); };
   /* ---------- makineler ---------- */
   const lvOf = (r: Room) => host()?.info(r.arsa)?.lv ?? 1;
+  const BREW_ZA = 12;   // sn: makine başında bekleme payı (zaman aşımı = bu + 3 x ürün süresi)
   const makSure = (r: Room, item: string) => kalemOf(item).sure / (1 + 0.12 * lvOf(r));
   const makOf = (r: Room, ist: IstasyonId): Mak => { let m = r.mak.get(ist); if (!m) { m = { ist, cook: '', t: 0, sure: 1, ready: [], by: 0 }; r.mak.set(ist, m); } return m; };
   /** ürünü makineye koy (makine boşsa); tepsi doluysa en eski ürün bayatlar, atılır (stok yok) */
   function makKoy(r: Room, m: Mak, item: string, by: number): boolean {
     if (m.cook) return false;
-    if (m.ready.length >= MAKINE_TEPSI) m.ready.shift();
+    if (m.ready.length >= MAKINE_TEPSI) {
+      // QA 2026-11-27: dolu tepside en eskisi körlemesine atılıyordu; başında bekleyen çalışanın ürünü de gidiyordu.
+      // Artık yalnız kimsenin beklemediği en eski ürün bayatlar; hepsi bekleniyorsa yeni ürün konmaz.
+      const bekl = r.wk.filter(x => x.st === 'brew' || x.st === 'toSt').map(x => x.item);
+      const i = m.ready.findIndex(x => { const k = bekl.indexOf(x); if (k < 0) return true; bekl.splice(k, 1); return false; });
+      if (i < 0) return false;
+      m.ready.splice(i, 1);
+    }
     m.cook = item; m.t = 0; m.sure = makSure(r, item); m.by = by; return true;
   }
   /** hazır tepsiden o ürünü al */
@@ -254,6 +262,8 @@ export function createKafe(env: AgentEnv, rt: Record<string, unknown>): KafeSyst
           if (makAl(m, w.item)) { w.st = 'hand'; w.t = 0; a.carry = [{ type: 'urun:' + w.item, tier: 1 } as never]; }
           else if (!m.cook) makKoy(r, m, w.item, w.a.id);
           else if (m.cook !== w.item) a.act = 'idle';
+          // zaman aşımı: makine uzun süre başkasının işiyle doluysa ürünü elle hazırla, müşteri sonsuza dek beklemesin
+          if (w.st === 'brew' && w.t > BREW_ZA + 3 * makSure(r, w.item)) { w.st = 'hand'; w.t = 0; a.carry = [{ type: 'urun:' + w.item, tier: 1 } as never]; }
           continue;
         }
         if (w.t >= kal.sure / (1 + 0.12 * info.lv)) { w.st = 'hand'; w.t = 0; a.carry = [{ type: 'urun:' + w.item, tier: 1 } as never]; }

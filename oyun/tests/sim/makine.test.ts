@@ -64,3 +64,21 @@ it('çalışan: makineye koyar, makine yaparken başında bekler, tepsiden alıp
   expect(ms.some((x: any) => x.ready.length > 0)).toBe(true);
   for (const m of ms) expect(m.ready.length).toBeLessThanOrEqual(MAKINE_TEPSI);
 });
+
+it('yoğun dükkân: çalışan makine başında sonsuza dek beklemez, tepsi sınırı aşılmaz (QA 2026-11-27 kafe makinesi)', () => {
+  const { sim, S, h, c } = mk(); S.level = 40; S.money = 1e8; buyAll(c, 'k10', 'k11');
+  const room = roomOf('k11');
+  for (let i = 0; i < 4; i++) c({ op: 'adminIsci', id: 'k11' });
+  const bekle = new Map<number, number>(); let enUzun = 0;
+  for (let i = 0; i < 3000; i++) {
+    h.pending.k11 = Math.max(h.pending.k11 || 0, 3); sim.step(0.1);
+    for (const a of sim.rules.rt.agents.registry.list as any[]) {
+      if (!(a.state === 'brew' || bekle.has(a.id))) continue;
+      if (a.state === 'brew') { const t = (bekle.get(a.id) || 0) + 0.1; bekle.set(a.id, t); enUzun = Math.max(enUzun, t); } else bekle.delete(a.id);
+    }
+    for (const m of kafe(sim).makineler(room.id)) expect(m.ready.length).toBeLessThanOrEqual(MAKINE_TEPSI);
+  }
+  const maxSure = Math.max(...Object.values(KALEM).map((k: any) => k.sure || 0));
+  expect(enUzun, "çalışan makinede bekledi").toBeGreaterThan(0);
+  expect(enUzun).toBeLessThan(12 + 3 * maxSure + 2);
+});

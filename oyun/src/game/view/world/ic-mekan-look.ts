@@ -34,7 +34,7 @@ export interface IcDeps {
   /** büfe mutfağı: hired kitchen staff + the live ticket lines for the KDS screen; BUF-05: pass rafı tabakları + istasyon durumu (sim restoranApi.view()) */
   mutfak: () => { ekip: { rol: string; rank: number }[]; kds: string[]; pass?: string[]; /** 2026-11-21: pass penceresine göre tabaklar */ passYer?: Record<'on' | 'W' | 'E', string[]>; ist?: Record<string, { d: 'pisiyor' | 'hazir'; p: string }>;
     /** BUF-07: gerçek bilet verisi (geliş sırası, en eski önce) fiş rayı için; kirliTabak: bulaşık yığını (BUF-13 bağlayana dek yoksa sabit küçük yığın); zeminKir: 0..1 zemin kiri (ıslak zemin tabelası eşiği) */
-    bilet?: BiletVeri[]; kirliTabak?: number; zeminKir?: number };
+    bilet?: BiletVeri[]; kirliTabak?: number; zeminKir?: number; /** QA 2026-11-27: büfe ürünü pass'ta oyuncunun kademesiyle çizilsin */ tiers?: Record<string, number> };
 }
 export interface IcView { update(dt: number): void; dispose(): void; /** id of the room the player stands in */ icinde(): string | null }
 
@@ -82,9 +82,9 @@ const URUN6 = new Set(['doner', 'cay', 'ayran', 'simit', 'tost', 'gazoz']);
  * 2026-11-25 sahip: "her ürünün kendine has görseli olmak zorunda": pass rafında / istasyon tepsisinde yemeğin kendi modeli
  * (kendi tabağı, kâsesi, sahanı içinde; content/prefabs/yemek). Büfe ürünü ise büfe modeli; tarifi yoksa eski tabak + renk.
  */
-function yemekKoy(food: T.Mesh, f: string, olcek = 0.8): void {
-  if (food.userData.f === f) return; food.userData.f = f;
-  const geo = URUN6.has(f) ? itemGeo(f, 1) : yemekVar(f) ? yemekGeo(f) : null, p = food.userData.tabak as T.Mesh | undefined;
+export function yemekKoy(food: T.Mesh, f: string, olcek = 0.8, tier = 1): void {
+  const key = f + '@' + tier; if (food.userData.f === key) return; food.userData.f = key;
+  const geo = URUN6.has(f) ? itemGeo(f, Math.max(1, Math.min(4, tier || 1))) : yemekVar(f) ? yemekGeo(f) : null, p = food.userData.tabak as T.Mesh | undefined;
   if (geo) { food.geometry = geo; food.material = MAT.atlas; food.scale.setScalar(olcek); food.position.y = -0.012; food.castShadow = true; if (p) p.visible = false; }
   else { food.geometry = YEMEK; food.material = lm(yemekRenk(f)); food.scale.set(0.085, 0.04, 0.085); food.position.y = 0.035; if (p) p.visible = true; }
 }
@@ -711,8 +711,8 @@ export function createIcMekan(d: IcDeps): IcView {
           if (a.yigin) a.yigin.set(mk.kirliTabak ?? 0);   // 2026-11-21: tek kaynak rtview (BUF-13 rt.dirtyDishes); sabit 4'lük yığın onunla üst üste çiziliyordu if (a.tabela) a.tabela.visible = (mk.zeminKir ?? 0) >= ZEMIN_ISLAK;
           // BUF-05: pass rack plates (oldest first) and station trays/pans from the sim, colour = the food on it
           const pl = mk.passYer ? mk.passYer[a.passYer || 'on'] : mk.pass;   // 2026-11-21: her pencere kendi tabaklarını gösterir
-          if (a.pasTabak) a.pasTabak.forEach((t, i) => { const f = pl?.[i]; t.g.visible = !!f; if (f) yemekKoy(t.food, f, 0.72); });
-          if (a.istTabak) { a.pisiyor!.length = 0; for (const [id, t] of a.istTabak) { const s = mk.ist?.[id]; t.g.visible = s?.d === 'hazir'; t.buhar.visible = s?.d === 'pisiyor'; if (s) yemekKoy(t.food, s.p, 0.85); if (t.buhar.visible) a.pisiyor!.push(t.buhar); }
+          if (a.pasTabak) a.pasTabak.forEach((t, i) => { const f = pl?.[i]; t.g.visible = !!f; if (f) yemekKoy(t.food, f, 0.72, mk.tiers?.[f]); });
+          if (a.istTabak) { a.pisiyor!.length = 0; for (const [id, t] of a.istTabak) { const s = mk.ist?.[id]; t.g.visible = s?.d === 'hazir'; t.buhar.visible = s?.d === 'pisiyor'; if (s) yemekKoy(t.food, s.p, 0.85, mk.tiers?.[s.p]); if (t.buhar.visible) a.pisiyor!.push(t.buhar); }
             a.fxEm = [...a.istTabak].filter(([, t]) => t.buhar.visible).map(([id, t]) => ({ id, u: t.buhar.position.x, v: t.buhar.position.z })); }
         }
         if (a.pisiyor) for (const b of a.pisiyor) { const k = (t * 1.6 + b.userData.ph) % 1; b.position.y = 1.15 + k * 0.5; b.scale.setScalar(0.05 + k * 0.08); }   // pişiyor: tencereden yükselen buhar topu
