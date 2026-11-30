@@ -2393,47 +2393,54 @@ CH.makeFlock = function (scene?: any, count?: any, center?: any, radius?: any) {
 };
 
 /* ---------- pigeons: one InstancedMesh; peck, walk, scatter and return ---------- */
-function buildPigeon() {
+/* 2026-11-30 hayvan çeşitliliği: aynı iskelet, üç tür. Serçe küçük ve kahverengi (siyah önlük, kestane tepe), karga iri ve bütün siyah (güçlü gaga), güvercin eskisi gibi. */
+const BIRD_KIND: any = {
+  pigeon: { top: '#8e97a8', low: '#a4abb8', tail: '#7a8292', tailEnd: '#33363d', wingIn: '#8e97a8', wingOut: '#4a505c', head: '#7d879a', beak: '#3a3536', bk: [0.012, 0.035], eye: '#e0602a', leg: '#d0605a', ring: (v?: any) => v.x > 0 ? '#5e9a7a' : '#8a6aa0', size: [0.78, 0.18], sp: 0.35, phS: 14, peckEvery: [0.5, 1.8], scatterK: 1 },
+  sparrow: { top: '#8f6a45', low: '#d9d0c0', tail: '#7b5a3a', tailEnd: '#4a3a2a', wingIn: '#9a6c42', wingOut: '#5e4630', head: '#8a5a3a', beak: '#4a4038', bk: [0.01, 0.026], eye: '#120d0a', leg: '#c89a7a', ring: () => '#241c18', size: [0.5, 0.1], sp: 0.8, phS: 26, peckEvery: [0.25, 0.9], scatterK: 1.5 },
+  crow: { top: '#1f2229', low: '#2a2e36', tail: '#181a20', tailEnd: '#101216', wingIn: '#20232b', wingOut: '#14161b', head: '#1b1d23', beak: '#0e0e10', bk: [0.02, 0.058], eye: '#8a8a92', leg: '#1a1a1a', ring: () => '#262a33', size: [1.5, 0.16], sp: 0.5, phS: 10, peckEvery: [1.2, 3.2], scatterK: 0.65 },
+};
+function buildPigeon(kind: string = 'pigeon') {
+  const K = BIRD_KIND[kind] || BIRD_KIND.pigeon;
   const b = new (GB as any)({ bpart: 1 });
-  b.add(sph(0.09, 8, 6), { m: mTRS(0, 0.12, -0.01, 0, 0, 0, 0.82, 0.78, 1.3), color: (v?: any) => v.y < 0.09 ? '#a4abb8' : '#8e97a8', bpart: [0] });
-  b.add(cyl(0.035, 0.05, 0.085, 5), { m: mTRS(0, 0.13, -0.15, -PI / 2 - 0.3, 0, 0, 1, 1, 0.3), color: '#7a8292', bpart: [0] });
-  b.add(cyl(0.051, 0.052, 0.022, 5), { m: mTRS(0, 0.115, -0.19, -PI / 2 - 0.3, 0, 0, 1, 1, 0.32), color: '#33363d', bpart: [0] });
+  b.add(sph(0.09, 8, 6), { m: mTRS(0, 0.12, -0.01, 0, 0, 0, 0.82, 0.78, 1.3), color: (v?: any) => v.y < 0.09 ? K.low : K.top, bpart: [0] });
+  b.add(cyl(0.035, 0.05, 0.085, 5), { m: mTRS(0, 0.13, -0.15, -PI / 2 - 0.3, 0, 0, 1, 1, 0.3), color: K.tail, bpart: [0] });
+  b.add(cyl(0.051, 0.052, 0.022, 5), { m: mTRS(0, 0.115, -0.19, -PI / 2 - 0.3, 0, 0, 1, 1, 0.32), color: K.tailEnd, bpart: [0] });
   [-1, 1].forEach((s?: any) => {
-    b.add(box(0.012, 0.022, 0.08), { m: mTRS(s * 0.07, 0.15, -0.05, 0, s * 0.08, 0), color: '#4a505c', bpart: [0] });
-    b.add(cyl(0.007, 0.007, 0.07, 4), { m: mT(s * 0.025, 0.035, 0.0), color: '#d0605a', bpart: [6] });
+    b.add(box(0.012, 0.022, 0.08), { m: mTRS(s * 0.07, 0.15, -0.05, 0, s * 0.08, 0), color: K.wingOut, bpart: [0] });
+    b.add(cyl(0.007, 0.007, 0.07, 4), { m: mT(s * 0.025, 0.035, 0.0), color: K.leg, bpart: [6] });
   });
-  b.add(sph(0.05, 8, 6), { m: mT(0, 0.2, 0.08), color: '#7d879a', bpart: [5] });
-  b.add(tor(0.042, 0.016, 4, 10), { m: mTRS(0, 0.165, 0.065, PI / 2 + 0.4, 0, 0), color: (v?: any) => v.x > 0 ? '#5e9a7a' : '#8a6aa0', bpart: [5] });
-  b.add(cone(0.012, 0.035, 4), { m: mTRS(0, 0.195, 0.135, PI / 2, 0, 0), color: '#3a3536', bpart: [5] });
-  [-1, 1].forEach((s?: any) => { b.add(sph(0.009, 5, 4), { m: mT(s * 0.032, 0.215, 0.11), color: '#e0602a', bpart: [5] }); });
+  b.add(sph(0.05, 8, 6), { m: mT(0, 0.2, 0.08), color: K.head, bpart: [5] });
+  b.add(tor(0.042, 0.016, 4, 10), { m: mTRS(0, 0.165, 0.065, PI / 2 + 0.4, 0, 0), color: K.ring, bpart: [5] });
+  b.add(cone(K.bk[0], K.bk[1], 4), { m: mTRS(0, 0.195, 0.125 + K.bk[1] * 0.3, PI / 2, 0, 0), color: K.beak, bpart: [5] });
+  [-1, 1].forEach((s?: any) => { b.add(sph(0.009, 5, 4), { m: mT(s * 0.032, 0.215, 0.11), color: K.eye, bpart: [5] }); });
   const wing = (x0?: any, len?: any, c0?: any, c1?: any, l0?: any, l1?: any, col?: any, part?: any, sx?: any) => {
     const g = new T.PlaneGeometry(1, 1, 1, 1); g.rotateX(-PI / 2); const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { const t = p.getX(i) + 0.5, z = p.getZ(i) + 0.5; p.setXYZ(i, sx * (x0 + t * len), 0.15, lerp(l0, l1, t) - z * lerp(c0, c1, t)); }
     b.add(g, { color: col, bpart: [part] });
   };
-  [-1, 1].forEach((s?: any) => { wing(0.05, 0.13, 0.13, 0.11, 0.05, 0.04, '#8e97a8', s < 0 ? 1 : 3, s); wing(0.18, 0.13, 0.11, 0.04, 0.04, -0.02, '#4a505c', s < 0 ? 2 : 4, s); });
+  [-1, 1].forEach((s?: any) => { wing(0.05, 0.13, 0.13, 0.11, 0.05, 0.04, K.wingIn, s < 0 ? 1 : 3, s); wing(0.18, 0.13, 0.11, 0.04, 0.04, -0.02, K.wingOut, s < 0 ? 2 : 4, s); });
   return b.build();
 }
-CH.makePigeons = function (scene?: any, count?: any, area?: any) {
-  count = Math.max(1, count | 0 || 12);
+CH.makePigeons = function (scene?: any, count?: any, area?: any, kind: string = 'pigeon') {
+  count = Math.max(1, count | 0 || 12); const K = BIRD_KIND[kind] || BIRD_KIND.pigeon;
   let A = area || { x: 0, z: 4, r: 3 };
   if (A.isBox3) A = { x0: A.min.x, x1: A.max.x, z0: A.min.z, z1: A.max.z };
   if (A.x0 == null) { const cx = A.x != null ? A.x : (A.center ? A.center.x : 0), cz = A.z != null ? A.z : (A.center ? A.center.z : 0), r = A.r || A.radius || 3; A = { x0: cx - r, x1: cx + r, z0: cz - r, z1: cz + r }; }
   const rnd = () => ({ x: lerp(A.x0, A.x1, vrand()), z: lerp(A.z0, A.z1, vrand()) });
   const uTime: any = { value: 0 };
-  const geo = C.geo('chars-pigeon', () => withSeg(1, buildPigeon)).clone();
+  const geo = C.geo('chars-pigeon-' + kind, () => withSeg(1, () => buildPigeon(kind))).clone();
   const iBird = new T.InstancedBufferAttribute(new Float32Array(count * 4), 4); iBird.setUsage(T.DynamicDrawUsage); geo.setAttribute('iBird', iBird);
-  const mesh = new T.InstancedMesh(geo, birdMaterial(uTime, 0.18), count); mesh.frustumCulled = false; mesh.castShadow = false; mesh.receiveShadow = true; mesh.name = 'pigeons';
+  const mesh = new T.InstancedMesh(geo, birdMaterial(uTime, 0.18), count); mesh.frustumCulled = false; mesh.castShadow = false; mesh.receiveShadow = true; mesh.name = kind === 'pigeon' ? 'pigeons' : kind + 's';
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
   if (scene) scene.add(mesh);
-  const P = Array.from({ length: count }, () => { const p = rnd(); return { x: p.x, y: 0, z: p.z, yaw: vrand() * TAU, tx: p.x, tz: p.z, state: 'ground', t: vrand() * 3, ph: vrand() * 6, vx: 0, vy: 0, vz: 0, fly: 0, peckT: vrand() * 2, away: 0, s: 0.78 + vrand() * 0.18 }; });
+  const P = Array.from({ length: count }, () => { const p = rnd(); return { x: p.x, y: 0, z: p.z, yaw: vrand() * TAU, tx: p.x, tz: p.z, state: 'ground', t: vrand() * 3, ph: vrand() * 6, vx: 0, vy: 0, vz: 0, fly: 0, peckT: vrand() * 2, away: 0, s: K.size[0] + vrand() * K.size[1] }; });
   const m = new T.Matrix4(), q = new T.Quaternion(), pv = new T.Vector3(), sv = new T.Vector3(), up = new T.Vector3(0, 1, 0);
   let clock = 0;
   const api: any = {
     mesh, area: A,
     get flying() { return P.filter((p?: any) => p.state !== 'ground').length; },
     scatter(x?: any, z?: any, r?: any) {
-      r = r || 3.5;
+      r = (r || 3.5) * K.scatterK;
       P.forEach((p?: any) => {
         const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz);
         if (d < r && p.state === 'ground') { const k = 1 / Math.max(0.3, d); p.state = 'fly'; p.t = 1.2 + vrand() * 1.5; p.vx = dx * k * 2.6 + (vrand() - 0.5); p.vz = dz * k * 2.6 + (vrand() - 0.5); p.vy = 2.2 + vrand() * 1.2; p.away = 8 + vrand() * 7; }
@@ -2447,8 +2454,8 @@ CH.makePigeons = function (scene?: any, count?: any, area?: any) {
         if (p.state === 'ground') {
           p.fly = damp(p.fly, 0, 8, dt);
           const dx = p.tx - p.x, dz = p.tz - p.z, d = Math.hypot(dx, dz);
-          if (d > 0.05) { const sp = 0.35; p.x += dx / d * sp * dt; p.z += dz / d * sp * dt; p.yaw = C.angLerp(p.yaw, Math.atan2(dx, dz), Math.min(1, dt * 6)); p.ph += dt * 14; peck = -0.25 * Math.abs(Math.sin(p.ph)); }
-          else { p.t -= dt; p.peckT -= dt; if (p.peckT < 0) { p.peckT = 0.5 + vrand() * 1.8; } peck = p.peckT < 0.25 ? 1.0 * Math.sin(p.peckT / 0.25 * PI) : 0; if (p.t < 0) { p.t = 1 + vrand() * 3; const n: any = { x: clamp(p.x + (vrand() - 0.5) * 1.6, A.x0, A.x1), z: clamp(p.z + (vrand() - 0.5) * 1.6, A.z0, A.z1) }; p.tx = n.x; p.tz = n.z; } }
+          if (d > 0.05) { const sp = K.sp; p.x += dx / d * sp * dt; p.z += dz / d * sp * dt; p.yaw = C.angLerp(p.yaw, Math.atan2(dx, dz), Math.min(1, dt * 6)); p.ph += dt * K.phS; peck = -0.25 * Math.abs(Math.sin(p.ph)); }
+          else { p.t -= dt; p.peckT -= dt; if (p.peckT < 0) { p.peckT = K.peckEvery[0] + vrand() * (K.peckEvery[1] - K.peckEvery[0]); } peck = p.peckT < 0.25 ? 1.0 * Math.sin(p.peckT / 0.25 * PI) : 0; if (p.t < 0) { p.t = 1 + vrand() * 3; const n: any = { x: clamp(p.x + (vrand() - 0.5) * 1.6, A.x0, A.x1), z: clamp(p.z + (vrand() - 0.5) * 1.6, A.z0, A.z1) }; p.tx = n.x; p.tz = n.z; } }
         } else if (p.state === 'fly') {
           p.fly = damp(p.fly, 1, 12, dt); flap = 0.9; p.ph += dt * 22;
           p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vy = Math.max(0.2, p.vy - dt * 0.8);

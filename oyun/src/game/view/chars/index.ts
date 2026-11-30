@@ -263,7 +263,7 @@ export function createChars(deps: CharsDeps): MotorChars {
       return { object: f.mesh, update: (dt: number) => f.update(dt), dispose: () => f.dispose() };
     },
     makePigeons(opts: AnimalOpts = {}) {
-      const p = CH.makePigeons(scene, (opts.count as number) ?? deps.quality.current().pigeons, opts.area || { x0: -8, x1: 8, z0: 6, z1: 10 });
+      const p = CH.makePigeons(scene, (opts.count as number) ?? deps.quality.current().pigeons, opts.area || { x0: -8, x1: 8, z0: 6, z1: 10 }, (opts.kind as string) || 'pigeon');
       dyn(p.mesh);
       return { object: p.mesh, update: (dt: number) => p.update(dt), dispose: () => p.dispose(), scatter: (x: number, z: number, r?: number) => p.scatter(x, z, r) } as { object: T.Object3D; update(dt: number): void; dispose(): void };
     },

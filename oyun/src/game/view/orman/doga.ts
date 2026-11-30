@@ -12,6 +12,7 @@ import * as T from 'three';
 import type { Kit } from '../atolye';
 import { ORMAN, REGION_BY_ID } from '../../../content/disari/martikoy';
 import { ormanZone } from '../../../content/zones/disari';
+import { createOrmanFauna } from '../fauna/orman-fauna';
 
 export interface Doga { update(dt: number, p: { x: number; z: number }, h: number, on: boolean): void; dispose(): void }
 
@@ -120,11 +121,6 @@ export function createDoga(kit: Kit, root: T.Group): Doga {
   inst(reedG, M(new T.MeshStandardMaterial({ color: '#6f8f3a', roughness: 0.8 })), 70, (i, q) => { const a = R(i + 91) * 6.28; if (Math.sin(a) > 0.55) { q.visible = false; return; } const d = 0.92 + R(i + 93) * 0.2; q.position.set(g0.x + Math.cos(a) * d * g0.rx, 0, g0.z + Math.sin(a) * d * g0.rz); q.rotation.set((R(i) - 0.5) * 0.25, 0, (R(i + 1) - 0.5) * 0.25); q.scale.set(1, 0.7 + R(i + 2) * 0.7, 1); });
   const ringM = M(new T.MeshLambertMaterial({ color: '#cfe8ee', transparent: true, opacity: 0, depthWrite: false }));
   const rings = [0, 1, 2].map(i => { const m = new T.Mesh(G(new T.RingGeometry(0.9, 1, 28)), ringM.clone()); mats.push(m.material as T.Material); m.rotation.x = -Math.PI / 2; m.position.set(g0.x + (R(i + 5) - 0.5) * g0.rx, 0.055, g0.z + (R(i + 6) - 0.5) * g0.rz); root.add(m); return m; });
-  // two ducks: body, head, beak (one tiny group each)
-  const duckM = M(new T.MeshStandardMaterial({ color: '#8a6a4a', roughness: 0.7 })), headM = M(new T.MeshStandardMaterial({ color: '#2f6a3a', roughness: 0.5 })), beakM = M(new T.MeshStandardMaterial({ color: '#e8a030' }));
-  const dBody = G(new T.SphereGeometry(0.2, 8, 6)); dBody.scale(1.4, 0.75, 1); const dHead = G(new T.SphereGeometry(0.1, 8, 6)), dBeak = G(new T.ConeGeometry(0.04, 0.12, 5)); dBeak.rotateZ(-Math.PI / 2);
-  const ducks = [0, 1].map(() => { const g = new T.Group(); const b = new T.Mesh(dBody, duckM); b.position.y = 0.1; const hd = new T.Mesh(dHead, headM); hd.position.set(0.24, 0.3, 0); const bk = new T.Mesh(dBeak, beakM); bk.position.set(0.36, 0.28, 0); g.add(b, hd, bk); b.castShadow = true; root.add(g); return g; });
-
   /* ---------- campfire ---------- */
   const K = ORMAN.kamp, fx = K.x + 0.4, fz = K.z + 1.2;
   const flameM = M(new T.MeshBasicMaterial({ color: '#ff9a2a', transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false }));
@@ -205,12 +201,6 @@ export function createDoga(kit: Kit, root: T.Group): Doga {
   // birds: two flocks of V-wings (instanced); flapping = y scale of the wing tips
   const birdG = G(new T.BufferGeometry()); birdG.setAttribute('position', new T.Float32BufferAttribute([0, 0, -0.07, 0, 0, 0.07, -0.42, 0.14, 0, 0, 0, 0.07, 0, 0, -0.07, 0.42, 0.14, 0], 3)); birdG.computeVertexNormals();
   const birds = new T.InstancedMesh(birdG, M(new T.MeshBasicMaterial({ color: '#2b2b30', side: T.DoubleSide })), 12); birds.frustumCulled = false; root.add(birds);
-  // squirrels: body, tail, head instanced (3 each)
-  const sqM = M(new T.MeshStandardMaterial({ color: '#b0602a', roughness: 0.8 }));
-  const sqBody = G(new T.SphereGeometry(0.11, 7, 5)); sqBody.scale(1.5, 0.9, 0.9); sqBody.translate(0, 0.12, 0);
-  const sqTail = G(new T.SphereGeometry(0.1, 7, 5)); sqTail.scale(0.8, 2.0, 1.0); sqTail.translate(-0.16, 0.26, 0);
-  const sqHead = G(new T.SphereGeometry(0.07, 7, 5)); sqHead.translate(0.16, 0.2, 0);
-  const sqParts = [sqBody, sqTail, sqHead].map(g => { const m = new T.InstancedMesh(g, sqM, 3); m.frustumCulled = false; m.castShadow = true; root.add(m); return m; });
   // fener direkleri: patika kavşaklarında, geceleri sıcak ışık havuzu (gerçek ışık yok: sıcak ampul + yere yumuşak eklemeli parıltı)
   const FENER: [number, number][] = [[818, 11.5], [850, 11.5], [870, 11.5], [834, -0.2], [818, 20.4], [850, 20.4], [862, -1.0], [812, -3.4], [840, 6.9]];
   const postM = M(new T.MeshStandardMaterial({ color: '#2b2f33', roughness: 0.6, metalness: 0.4 }));
@@ -228,35 +218,7 @@ export function createDoga(kit: Kit, root: T.Group): Doga {
     o.position.set(x, 0.075, z); o.scale.set(6.6, 1, 6.6); o.updateMatrix(); iPool.setMatrixAt(i, o.matrix);
   });
   for (const im of [iPost, iHead, iBulb, iPool]) { im.castShadow = false; im.receiveShadow = false; im.frustumCulled = false; root.add(im); }
-  // tavşanlar: gün boyu çayırlarda sıçrayarak gezer (instanced, 4 adet); yaklaşınca kaçar
-  const rbM = M(new T.MeshStandardMaterial({ color: '#b9a58a', roughness: 0.95 }));
-  const rbTailM = M(new T.MeshStandardMaterial({ color: '#f4efe6', roughness: 1 }));
-  const rbBody = G(new T.SphereGeometry(0.12, 7, 5)); rbBody.scale(1.4, 0.95, 0.95); rbBody.translate(0, 0.14, 0);
-  const rbHead = G(new T.SphereGeometry(0.075, 7, 5)); rbHead.translate(0.17, 0.22, 0);
-  const rbEar = G(new T.CylinderGeometry(0.015, 0.025, 0.17, 5)); rbEar.rotateZ(-0.25); rbEar.translate(0.16, 0.36, 0);
-  const rbTail = G(new T.SphereGeometry(0.045, 6, 4)); rbTail.translate(-0.18, 0.18, 0);
-  const RB = 4, rbParts = [[rbBody, rbM], [rbHead, rbM], [rbEar, rbM], [rbTail, rbTailM]].map(([g, m]) => { const im = new T.InstancedMesh(g as T.BufferGeometry, m as T.Material, RB); im.frustumCulled = false; root.add(im); return im; });
-  const rbHome: [number, number][] = [[808, 15], [834, 13.8], [858, 15.6], [846, 5.5]];
-  const rbPos = rbHome.map(h0 => ({ x: h0[0], z: h0[1], vx: 0, vz: 0, hop: 0 }));
-  // geyikler: şafakta ve günbatımında çayırda otlar; yaklaşılırsa koşarak uzaklaşır, sonra geri döner
-  const dM = M(new T.MeshStandardMaterial({ color: '#9a6a3e', roughness: 0.9 })), dLegM = M(new T.MeshStandardMaterial({ color: '#6f4a2a', roughness: 0.9 })), dBellyM = M(new T.MeshStandardMaterial({ color: '#d9c7a0', roughness: 0.9 })), antM = M(new T.MeshStandardMaterial({ color: '#d8cdb4', roughness: 0.8 }));
-  const gyBody = G(new T.SphereGeometry(0.5, 9, 7)); gyBody.scale(1.55, 0.72, 0.62);
-  const dBelly = G(new T.SphereGeometry(0.4, 8, 6)); dBelly.scale(1.4, 0.5, 0.55);
-  const dNeck = G(new T.CylinderGeometry(0.09, 0.15, 0.62, 6)); const gyHead = G(new T.SphereGeometry(0.13, 8, 6)); gyHead.scale(1.5, 1, 0.85);
-  const dLeg = G(new T.CylinderGeometry(0.035, 0.05, 0.78, 5)); dLeg.translate(0, -0.39, 0);
-  const dAnt = G(new T.CylinderGeometry(0.012, 0.02, 0.4, 4));
-  const mkDeer = (ant: boolean) => {
-    const g = new T.Group(), part = (geo: T.BufferGeometry, mat: T.Material, x: number, y: number, z: number, rz = 0) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.z = rz; m.castShadow = true; g.add(m); return m; };
-    part(gyBody, dM, 0, 0.95, 0); part(dBelly, dBellyM, 0.05, 0.82, 0);
-    const neck = new T.Group(); neck.position.set(0.62, 1.05, 0); g.add(neck);
-    const nm = new T.Mesh(dNeck, dM); nm.position.set(0.14, 0.26, 0); nm.rotation.z = -0.62; neck.add(nm);
-    const hd = new T.Mesh(gyHead, dM); hd.position.set(0.42, 0.52, 0); neck.add(hd);
-    if (ant) for (const sz of [-1, 1]) { const a = new T.Mesh(dAnt, antM); a.position.set(0.38, 0.78, sz * 0.07); a.rotation.set(sz * 0.5, 0, -0.3); neck.add(a); }
-    const legs = [[0.42, 0.14], [0.42, -0.14], [-0.42, 0.14], [-0.42, -0.14]].map(([lx, lz]) => part(dLeg, dLegM, lx, 0.82, lz));
-    g.visible = false; root.add(g); return { g, neck, legs };
-  };
-  const deer = [{ ...mkDeer(true), home: [822.5, 14.6] as [number, number], off: 0, away: [0, 0] as [number, number], t0: 0 }, { ...mkDeer(false), home: [825.2, 15.6] as [number, number], off: 0, away: [0, 0] as [number, number], t0: 1.7 }];
-  const nearTrails = trees.filter(t => t.z > -5 && t.z < 23);
+  const fauna = createOrmanFauna({ root, trees, onTrail, inPond, pond: g0, band: { x0: 801, x1: 879, z0: -9, z1: 26 } });
 
   let t = 0, shown = true;
   const setVis = (v: boolean) => { if (v === shown) return; shown = v; root.visible = v; };
@@ -298,65 +260,14 @@ export function createDoga(kit: Kit, root: T.Group): Doga {
         o.position.set(cx, cy, cz); o.rotation.set(0, Math.PI / 2 + Math.cos(ph * 6.28) * 0.3, 0); o.scale.set(1.2, Math.sin(t * 9 + k * 1.3), 1.2); o.updateMatrix(); birds.setMatrixAt(i, o.matrix);
       }
       birds.instanceMatrix.needsUpdate = true;
-      // squirrels by day: run between two trees, nibble, run up the trunk and vanish into the canopy
-      const sqOn = B.day > 0.6 && h > 7 && h < 18.5;
-      for (let s = 0; s < 3; s++) {
-        const per = 16, cyc = Math.floor((t + s * 5.3) / per), u = ((t + s * 5.3) % per), A = nearTrails[(cyc * 7 + s * 13) % nearTrails.length], Bt = nearTrails[(cyc * 7 + s * 13 + 3) % nearTrails.length];
-        let x = A.x, z = A.z, y = 0, rot = 0, vis = sqOn && !!A && !!Bt;
-        const dx = Bt.x - A.x, dz = Bt.z - A.z, L = Math.hypot(dx, dz);
-        if (L > 14) vis = false;
-        if (u < 3) { const k = u / 3; x = A.x + dx * k; z = A.z + dz * k; y = Math.abs(Math.sin(u * 9)) * 0.12; rot = Math.atan2(-dz, dx); }
-        else if (u < 6) { x = Bt.x - dx / L * 0.7; z = Bt.z - dz / L * 0.7; rot = Math.atan2(-dz, dx); }
-        else if (u < 8) { x = Bt.x - dx / L * 0.35; z = Bt.z - dz / L * 0.35; y = (u - 6) * 1.4; rot = Math.atan2(-dz, dx); o.rotation.set(0, rot, Math.PI / 2); }
-        else vis = false;
-        if (u < 6 || u >= 8) o.rotation.set(0, rot, 0);
-        o.position.set(x, y, z); o.scale.setScalar(vis ? 1 : 0); o.updateMatrix();
-        for (const m of sqParts) m.setMatrixAt(s, o.matrix);
-      }
-      for (const m of sqParts) m.instanceMatrix.needsUpdate = true;
-      // tavşanlar
-      const rbOn = h > 5.5 && h < 21;
-      rbPos.forEach((r, i) => {
-        const dx = p.x - r.x, dz = p.z - r.z, dh = Math.hypot(dx, dz);
-        if (r.hop <= 0) {   // yeni sıçrama: yakındaysa uzaklaş, değilse evin etrafında rastgele
-          if (dh < 3.2) { const k = 1 / Math.max(0.5, dh); r.vx = -dx * k * 2.6; r.vz = -dz * k * 2.6; r.hop = 0.45; }
-          else if (R(Math.floor(t * 0.4) + i * 31) < 0.12) { const a = R(Math.floor(t * 0.4) * 7 + i) * 6.28; r.vx = Math.cos(a) * 1.5; r.vz = Math.sin(a) * 1.5; r.hop = 0.5; }
-          else { r.vx = r.vz = 0; r.hop = 0; }
-          const hx = rbHome[i][0] - r.x, hz = rbHome[i][1] - r.z; if (Math.hypot(hx, hz) > 6 && r.hop > 0) { r.vx = hx * 0.3; r.vz = hz * 0.3; }
-        }
-        let y = 0; if (r.hop > 0) { r.hop -= dt; r.x += r.vx * dt; r.z += r.vz * dt; y = Math.sin(Math.max(0, r.hop) / 0.5 * Math.PI) * 0.22; if (r.hop <= 0) r.hop = r.vx || r.vz ? -0.5 - R(i + Math.floor(t)) * 1.5 : 0; }
-        else if (r.hop < 0) r.hop += dt;
-        const ok = rbOn && !onTrail(r.x, r.z, -0.2) && !inPond(r.x, r.z, 0.5);
-        o.position.set(r.x, y, r.z); o.rotation.set(0, -Math.atan2(r.vz || 0.001, r.vx || 1), 0); o.scale.setScalar(ok ? 1 : 0); o.updateMatrix();
-        for (const im of rbParts) im.setMatrixAt(i, o.matrix);
-      });
-      for (const im of rbParts) im.instanceMatrix.needsUpdate = true;
-      // geyikler
-      const dOn = (h >= 5.5 && h < 9.5) || (h >= 17 && h < 20.5);
-      for (const d of deer) {
-        d.g.visible = dOn && d.off < 40;
-        if (!d.g.visible) { d.off = 0; continue; }
-        const hx = d.home[0], hz = d.home[1], dx = p.x - (hx + d.away[0] * d.off), dz = p.z - (hz + d.away[1] * d.off), dh = Math.hypot(dx, dz);
-        if (dh < 6.5 && d.off < 25) { if (d.off === 0) { const k = 1 / Math.max(0.5, Math.hypot(hx - p.x, hz - p.z)); d.away = [(hx - p.x) * k, (hz - p.z) * k]; } d.off += dt * 6.5; }
-        else if (dh > 16 && d.off > 0) d.off = Math.max(0, d.off - dt * 1.2);
-        const run = d.off > 0 && dh < 16 ? 1 : 0, ph = t * (run ? 11 : 0) + d.t0;
-        const x = hx + d.away[0] * d.off, z = hz + d.away[1] * d.off;
-        d.g.position.set(x, 0, z); d.g.rotation.y = d.off > 0 ? -Math.atan2(d.away[1], d.away[0]) : -0.6 + Math.sin(t * 0.07 + d.t0) * 0.5;
-        d.g.position.y = run ? Math.abs(Math.sin(ph)) * 0.12 : 0;
-        d.neck.rotation.z = run ? 0.1 : (Math.sin(t * 0.35 + d.t0) > 0.15 ? 0.95 : 0.1) + Math.sin(t * 1.3 + d.t0) * 0.03;   // başı indirip otlar
-        d.legs.forEach((l, k) => { l.rotation.z = run ? Math.sin(ph + (k % 2 ? Math.PI : 0) + (k > 1 ? 0.8 : 0)) * 0.7 : 0; });
-      }
-      // pond: ripples and ducks (paddling by day, asleep by the reeds at night)
+      fauna.update(dt, p, h, B);
+      // pond: ripples (the ducks are in fauna/orman-fauna.ts)
       rings.forEach((m, i) => { const k = ((t * 0.35 + i / 3) % 1); m.scale.setScalar(0.2 + k * 1.3); (m.material as T.MeshLambertMaterial).opacity = 0.35 * (1 - k) * (0.15 + 0.85 * B.day); });
-      ducks.forEach((dk, i) => {
-        const a = B.day > 0.4 ? t * (0.12 + i * 0.03) + i * 2.6 : 2.2 + i * 0.5, r = B.day > 0.4 ? 0.55 + 0.12 * Math.sin(t * 0.3 + i) : 0.8;
-        dk.position.set(g0.x + Math.cos(a) * g0.rx * r, 0.03 + Math.sin(t * 2 + i) * 0.01, g0.z + Math.sin(a) * g0.rz * r); dk.rotation.y = -a - Math.PI / 2 * (B.day > 0.4 ? 1 : 0);
-      });
       // campfire: lit in the evening and night, embers in the morning
       const fire = h >= 18 || h < 1.5 ? 1 : h >= 6 && h < 8 ? 0.45 : 0;
       fl1.visible = fl2.visible = fire > 0; glow.visible = fire > 0;
       if (fire > 0) { const f = 0.85 + Math.sin(t * 13) * 0.08 + Math.sin(t * 23.7) * 0.06; fl1.scale.set(f, f * (0.9 + Math.sin(t * 7.3) * 0.15) * fire, f); fl2.scale.set(f, f * (1 + Math.sin(t * 9.1) * 0.2) * fire, f); glowM.opacity = (0.35 + 0.45 * B.night) * fire * (0.85 + Math.sin(t * 11) * 0.08); }
     },
-    dispose() { geos.forEach(g => g.dispose()); mats.forEach(m => m.dispose()); },
+    dispose() { fauna.dispose(); geos.forEach(g => g.dispose()); mats.forEach(m => m.dispose()); },
   };
 }
