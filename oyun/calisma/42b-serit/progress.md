@@ -9,7 +9,7 @@
 - Testler: tests/unit/yol (5/5 yeşil, yeni 42B şerit testleri), tests/browser/otobus-serit.mjs görüntü aracı. Ekran: shots/once (eski), shots/sonra (bus z düzeltmesinden ÖNCE çekildi).
 
 ## Yapılmadı / doğrulanmadı
-- Tam vitest + tsc koşusu bitmedi (durduruldu). tests/sim/realm.test.ts önceki koşuda yeşildi, disari.ts son teleport değişikliğinden sonra yeniden koşulmadı.
-- Son hâlin (z 16.48, aynalar) oyun içi ekran görüntüsü alınmadı; perf kapısı koşulmadı.
+- Tam vitest 1300 yeşil + tsc temiz (jo0q11 95c39b7 ile birleşmiş hâl). Ekran: shots/son (geliyor, durakta, gidiyor, gitti).
+- Perf kapısı koşulmadı (yalnız birkaç birleştirilmiş kutu + zemin yazısı eklendi, üçgen artışı küçük).
 - Ara sahne girdi kilidi yalnız varışta sabitleme ile çözüldü; sahne sırasında yürüme hâlâ açık.
 - Mahalle araç GLB / durak gölgeliği bulguları dokunulmadı (dünya düzeltme thread'i).
