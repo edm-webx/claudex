@@ -737,7 +737,7 @@ export async function boot(canvas: HTMLCanvasElement | null): Promise<void> {
     bus: sim.bus, audio, playerPos: () => pos, phase: () => sim.clock.phase,
     // ses-1 place signature: Sabri'nin evi overlay, Çarşı Sokağı by position, else the pier
     // 16:52 user: music + ambience follow the place: every region has its own (orman, gece pazarı, sahil...), the halı saha match its stand
-    zone: () => { if (evRoom?.isOpen()) return 'ev'; if (document.querySelector('.hs-game')) return 'halisaha'; return sesBolgesi(pos); },   // DNY-17: ses bölgesi (iç mekan, karşı yaka alt bölgeleri, şerit)
+    zone: () => { if (menuT >= 0) return 'iskele.menu'; if (evRoom?.isOpen()) return 'ev'; if (document.querySelector('.hs-game')) return 'halisaha'; return sesBolgesi(pos); },   // DNY-17: ses bölgesi (iç mekan, karşı yaka alt bölgeleri, şerit)
     interior: () => icMekan?.icinde() ?? (avmIcinde(pos, 2) ? 'avmHol' : hstIcinde(pos, 2) ? 'hastane' : okulBinada(pos) ? 'okulKoridor' : null),
     crowd: () => Math.min(1, (sim.agents.count || 0) / 45),
     weather: () => havaApi(sim.rules)?.view().kind ?? 'acik',

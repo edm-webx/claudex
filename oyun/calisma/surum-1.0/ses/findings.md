@@ -1,0 +1,4 @@
+- varliklar-1.0 dalındaki OpenGameArt müzikleri (Apple Cider, Etirwer vb.) KULLANILMADI: dinlenmemiş, fantezi/RPG tınısı, kullanıcının beğendiği 90'lar İstanbul tarzıyla uyuşmuyor, 5,5 MB. Kenney efektleri de bağlanmadı: mevcut sentez efektler ve ses haritası denetimli; kayıt eklemek karışımı bozabilir. Kullanılmayan varlık pakete girmesin diye bu dala hiç alınmadı. Credits'e yalnız gerçekten çalan kaynaklar yazıldı (Martı Synth + Sonniss ambiyans).
+- Karışım: parça RMS'leri medyandan ±4 dB içinde, tepe <=0.75, 1 sn pencere patlaması yok (testle kilitli).
+- Menü müziği boot'ta menuT>=0 iken 'iskele.menu' bölgesiyle gelir; ambiyans iskele tabanına düşer (deniz sesi korunur).
+- Dinleme hâlâ insan işi: yeni iki parçayı kulakla onaylamak gerekir.
