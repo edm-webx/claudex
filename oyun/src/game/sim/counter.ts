@@ -7,6 +7,7 @@ import { DWELL_DEFAULTS } from '../../engine/api';
 import { PRODUCT_IDS, TEZGAH_SINIR } from '../../content/products';
 import type { ProductId } from './schema';
 import type { Kernel, CounterApi, CarryApi, Item, Order } from './state';
+import { ustaIsle } from './usta';
 
 export function installCounter(K: Kernel, reserved: () => Partial<Record<ProductId, number>>, carryCap: () => number): { counterApi: CounterApi; carryApi: CarryApi; register(): void } {
   const rt = K.rt, S = K.state;
@@ -72,7 +73,7 @@ export function installCounter(K: Kernel, reserved: () => Partial<Record<Product
       canAct: () => pickDrop() >= 0,
       act: () => {
         const i = pickDrop();
-        if (i >= 0) { const it = rt.carry.splice(i, 1)[0]; rt.counter[it.type].push(it); if (!S.tut.firstDrop) { S.tut.firstDrop = 1; K.logEv('firstDrop'); } }
+        if (i >= 0) { const it = rt.carry.splice(i, 1)[0]; rt.counter[it.type].push(it); ustaIsle(rt, S.playT); if (!S.tut.firstDrop) { S.tut.firstDrop = 1; K.logEv('firstDrop'); } }
         // 2026-10-25 user: 'elimdekiler tezgaha gitmiyor' - say why nothing was put down
         if (rt.carry.length && pickDrop() < 0) K.toast(rt.carry.some(it => rt.counter[it.type] && rt.counter[it.type].length < 12) ? 'Bunlar pencere ya da masa siparişine ayrıldı: elden servis et.' : 'Tezgah dolu. Müşteriler alana kadar bekle.', 'info');
         return 'continue';

@@ -35,6 +35,7 @@ import type { Kernel, Customer, Item, Order, Plate } from './state';
 import { clamp } from './util';
 import { catiAyak, kanatOf, masaCati, kanatYanı, kanatFiyatX, kanatKurulu, KANAT_POST, type KanatBolge } from '../../content/kanat';
 import { salonKatYan } from './salon';
+import { ustaIsle } from './usta';
 
 export const RESTORAN_KEY = 'restoran';
 /** oyuncu mutfaktan çıktıktan sonra bu kadar sn hâlâ mutfakta sayılır (yeni biletler yemek içerebilir) */
@@ -319,7 +320,7 @@ export function installRestoran(K: Kernel, cu: Cu, settle: (c: Customer, items: 
           const t = tickets.find(k => k.table === i); if (!t) return 'done';
           const c = custOf(t); if (!c) return 'done';
           const k = rt.carry.findIndex(it => (t.want[it.type] || 0) > 0); if (k < 0) return 'done';
-          const [it] = rt.carry.splice(k, 1); it.carrier = undefined as never;
+          const [it] = rt.carry.splice(k, 1); it.carrier = undefined as never; ustaIsle(rt, S.playT);
           deliver(t, c, it);
           return tickets.includes(t) ? 'continue' : 'done';
         },
@@ -374,7 +375,7 @@ export function installRestoran(K: Kernel, cu: Cu, settle: (c: Customer, items: 
       },
     });
   }
-  function eline(pl: Plate) { rt.carry.push(pl as Item); K.stat('oyuncuTabak'); K.logEv('pick', { type: pl.type }); }
+  function eline(pl: Plate) { rt.carry.push(pl as Item); ustaIsle(rt, S.playT); K.stat('oyuncuTabak'); K.logEv('pick', { type: pl.type }); }
   function pisirKur(ist: string) {
     istasyonKur('mutfak.' + ist, mutfakDunya(mutfakStand(ist)), {
       acik: () => pisirIstler().includes(ist), act: IST_ACT[ist] || 'cut', ist, tepsi: ist, devir: ist, var_: () => !!hat.aday(ist) || !!hat.hazirAday(ist),
@@ -440,7 +441,7 @@ export function installRestoran(K: Kernel, cu: Cu, settle: (c: Customer, items: 
       act: () => {
         const p = passIstek(yer); if (!p || elleriDolu()) return 'done';
         const pl = hat.passTake(p, yer); if (!pl) return 'done';
-        pl.carrier = undefined as never; hat.pEldeye(pl); rt.carry.push(pl as Item); K.stat('oyuncuPassAl');
+        pl.carrier = undefined as never; hat.pEldeye(pl); rt.carry.push(pl as Item); K.stat('oyuncuPassAl'); ustaIsle(rt, S.playT);
         return !elleriDolu() && passIstek(yer) ? 'continue' : 'done';
       },
     });

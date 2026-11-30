@@ -83,7 +83,9 @@ describe('economy parity with the v2 bot curve', () => {
       // 2026-11-25 ZMN-01 re-baseline: the game day is 24 h (08 -> 08) in the same 480 s, so these 240 s marks fall at 20:00 instead of
       // 17:30 (the curve moves inside the day: more of the day's money now comes at night). Whole-day totals (480 s marks, seeds 1-3, days 1-4) stay level:
       // day 4 sum 249963 old / 249436 new. Gün 1/3/5: 7223/19456/36916 -> 6042/22709/45997. (vapur kalktı: KALABALIK_PAY 0.4 dalgası jo0q11'de.)
-      const FAZ2_CUM: Record<number, number> = { 1: 6042, 3: 22709, 5: 45997 };
+      // 2026-11-30 1.0 "usta tezgâhta" (sim/usta.ts): ilk işçiden sonra elle çalışan oyuncuya müşteri x1,25, satış x1,15. Bot hep etkin.
+      // Gün 1/3/5: 6042/22709/45997 -> 5720/25369/60739 (gün 1 işçisiz: değişmedi, tohum farkı).
+      const FAZ2_CUM: Record<number, number> = { 1: 5720, 3: 25369, 5: 60739 };
       const ref = FAZ2_CUM[d];
       expect(Math.abs(at[d] - ref) / ref, `day ${d}: ${at[d]} vs v2 ${ref}`).toBeLessThanOrEqual(0.15);
     }

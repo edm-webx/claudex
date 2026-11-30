@@ -13,6 +13,7 @@ import { local2world, BUFE_DZ } from '../../content/prefabs/iskele/layout';
 import { PRODUCT_IDS, PRODUCTS, STATIONS } from '../../content/products';
 import type { ProductId } from './schema';
 import type { Kernel, Item, StationApi } from './state';
+import { ustaIsle } from './usta';
 
 const D_ST = 0.8;
 export function stationPose(L: StageLayout, k: ProductId): { x: number; z: number; ry: number } {
@@ -44,7 +45,7 @@ export function installStations(K: Kernel): { api: StationApi; register(): void;
   const carryCount = (p: ProductId) => rt.carry.reduce((n, it) => n + (it.type === p ? 1 : 0), 0);
   const newItem = (p: ProductId, extra?: Partial<Item>): Item => ({ type: p, tier: S.tiers[p] || 1, ...extra });
   const onPick = (it: Item) => {
-    K.logEv('pick', { type: it.type });   // one sound per item really picked up (act() also runs while cutting)
+    ustaIsle(rt, S.playT); K.logEv('pick', { type: it.type });   // one sound per item really picked up (act() also runs while cutting)
     if (it.type === 'doner' && !S.tut.firstCut) { S.tut.firstCut = 1; K.logEv('firstCut'); }
     if (it.type === 'cay' && !S.tut.cayUsed) { S.tut.cayUsed = 1; K.logEv('cayUsed'); }
   };

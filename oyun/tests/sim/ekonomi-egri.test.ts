@@ -43,7 +43,7 @@ describe('ekonomi eğrisi: bugünkü denge (gerileme bandı)', () => {
       const t = paylar(k); expect(t.tezgah + t.salon + t.isletme + t.diger).toBeCloseTo(1, 6);
     }
   });
-  it('yarı etkin oyuncu normal oyuncudan fazla kazanamaz, sıfır da değil (bugün oran ~1,05: talep sınırlı)', () => {
+  it('yarı etkin oyuncu normal oyuncudan fazla kazanamaz, sıfır da değil (usta tezgâhta ile 6 sa oranı ~1,12)', () => {
     const o = toplamDk(sonuc.normal, SAAT * 60) / Math.max(1, toplamDk(sonuc.yari, SAAT * 60));
     console.log('etkin/yarı etkin toplam gelir oranı: ' + o.toFixed(2));
     expect(o).toBeGreaterThanOrEqual(0.95); expect(o).toBeLessThan(6);

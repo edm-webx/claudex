@@ -20,7 +20,8 @@ import { clamp, dist2d, hourOf, inHours, near2, pointBack } from './util';
 import { setChance, setById } from './sets';
 import { SETS } from '../../content/products';
 import { havaOf, oyunTakvim } from './hava';
-import { STAGE_ARRIVAL } from '../../content/ekonomi2';
+import { STAGE_ARRIVAL, USTA } from '../../content/ekonomi2';
+import { ustaAktif } from './usta';
 import { yatirimFx } from './yatirim';
 import { tabelaFx } from './tabela';
 import { yetenekFxOf } from './yetenek';
@@ -107,6 +108,7 @@ export function installCustomers(K: Kernel, tipMult: () => number, addMoneyTo: (
     if ((rt as unknown as { macGunu?: unknown }).macGunu) crowd *= macDalgaX(h);
     k *= Math.min(KALABALIK_UST, crowd);
     k *= havaOf(rt)?.arrival() ?? 1; // hava.ts: weather, events, Gece Pazarı
+    if (ustaAktif(rt, S)) k *= 1 + USTA.gelis;   // usta tezgâhta (sim/usta.ts)
     if (S.playT < 115) k = Math.min(k, 4.2);
     return k;
   }
