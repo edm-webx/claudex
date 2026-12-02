@@ -4,7 +4,9 @@ import { hesap, cikisYap } from '../net/supa';
 import { REGIONS } from '../../content/disari/martikoy';
 import { KIOSK_STAGES } from '../../content/stages';
 import { logOku, type LogSatir } from '../net/log';
-import { adminMi, hesapSifirla, komutGonder, yasakla, yasakKaldir, sustur, susturKaldir, listeler, oyuncuAra, adlar, komutlariCek, susturmalariYenile, type Komut, type Satir } from '../net/admin';
+import { ADMIN_OLAYLAR, adminOlayBul } from '../../content/admin-olay';
+import { kaliciMiktar } from '../net/admin-komut';
+import { adminMi, hesapSifirla, komutGonder, kaliciGonder, olayGonder, type KaliciIsaret, yasakla, yasakKaldir, sustur, susturKaldir, listeler, oyuncuAra, adlar, komutlariCek, susturmalariYenile, type Komut, type Satir } from '../net/admin';
 
 export interface AdminPeer { peer: string; uid: string; hn: string; ad: string; x: number; z: number }
 export interface AdminPanelView { update(dt: number): void }
@@ -17,6 +19,10 @@ interface Deps {
   /** 2026-11-08 İşletme sekmesi: büfe aşaması, tadilat, kafeler, kulüp, mevsim süsü */
   isletme?: () => { stage: number; tadilat: { to: number; left: number } | null; money: number; gold: number; level: number; stars: number; kafeler: { id: string; ad: string; lv: number; isci: number; asama: string; tadilat: number }[]; takim: string | null; mevsim: string };
   setMevsim?: (k: string) => void;
+  /** 2026-12-02: content/admin-olay.ts olayını bu oyunda başlat (false = bu olay burada yok) */
+  olay?: (id: string) => boolean;
+  /** karakter kaydındaki kalıcı hediye işareti (net/admin-komut.ts); misafirken get null */
+  kalici?: KaliciIsaret;
 }
 
 const CSS = `
@@ -53,9 +59,11 @@ export function createAdminPanel(d: Deps): AdminPanelView {
   const st = document.createElement('style'); st.textContent = CSS; d.root.appendChild(st);
   let fab: HTMLButtonElement | null = null, panel: HTMLDivElement | null = null, closeAdmin: () => void = () => { /* ensureUi kurar */ };
   let stSel = '';
-  let tab: 'oy' | 'ara' | 'isl' | 'ben' | 'arac' | 'dunya' | 'duyuru' | 'liste' | 'log' = ((): 'oy' => { try { return (localStorage.getItem('ad-tab') as 'oy') || 'oy'; } catch { return 'oy'; } })(), sel: { id: string; ad: string; peer?: AdminPeer } | null = null, found: { id: string; ad: string }[] = [], msg = '', arm = '', names = new Map<string, string>();
+  let tab: 'oy' | 'ara' | 'isl' | 'ben' | 'para' | 'olay' | 'arac' | 'dunya' | 'duyuru' | 'liste' | 'log' = ((): 'oy' => { try { return (localStorage.getItem('ad-tab') as 'oy') || 'oy'; } catch { return 'oy'; } })(), sel: { id: string; ad: string; peer?: AdminPeer } | null = null, found: { id: string; ad: string }[] = [], msg = '', arm = '', names = new Map<string, string>();
   // oturum logu (2026-10-27): kişi listesi > kişinin kayıtları > tek kayıt
   let logs: LogSatir[] | null = [], logT = 0, logUid = '', logId = 0, logTur = '', logAdminToo = false;
+  // 2026-12-02 olaylar: kime (ben / herkes / seçili) ve kaç dakika sonra
+  let olayKime: 'ben' | 'herkes' | 'sec' = 'herkes', olayDk = 0;
   let frozen = false, pollT = 3, susT = 1, namesT = 0, listT = 0, lists: { yasaklar: Satir[]; susturmalar: Satir[] } = { yasaklar: [], susturmalar: [] };
 
   const say = (t: string) => { msg = t; paint(); };
@@ -93,6 +101,8 @@ ${sel.peer ? `<button class="ad-b" data-a="tp-to">Yanına git</button><button cl
 <button class="ad-b red${armed('ban') ? ' arm' : ''}" data-a="ban">${armed('ban') ? 'Emin misin?' : 'Banla'}</button>
 <button class="ad-b${armed('mute') ? ' arm' : ''}" data-a="mute">${armed('mute') ? 'Emin misin?' : 'Sustur (30dk)'}</button>
 <button class="ad-b" data-a="unban">Banı kaldır</button><button class="ad-b" data-a="unmute2">Susturmayı kaldır</button><button class="ad-b grn" data-a="m1">+10K ₺</button><button class="ad-b grn" data-a="m2">+100K ₺</button><button class="ad-b grn" data-a="g1">+50 🥨</button><button class="ad-b red" data-a="mm">-10K ₺</button><button class="ad-b red" data-a="gm">-50 🥨</button></div>
+<div class="ad-tabs" style="margin:6px 0 0"><input class="ad-in" data-f="kmik" inputmode="numeric" placeholder="Miktar" style="flex:1;margin:0"><button class="ad-b grn" data-a="k-ekle">₺ ekle</button><button class="ad-b red" data-a="k-azalt">₺ azalt</button><button class="ad-b" data-a="k-altin">🥨 ekle</button></div>
+<small>${sel.peer ? 'Hemen cebine girer.' : 'Çevrimdışı: oyuna girince cebine girer.'}</small>
 <input class="ad-in" data-f="neden" placeholder="Ban nedeni (isteğe bağlı)" style="margin-top:6px">
 <input class="ad-in" data-f="deger" inputmode="numeric" placeholder="Değer (ayarlamak için)">
 <div class="ad-tabs"><button class="ad-b" data-a="p-para">Parasını şuna ayarla</button><button class="ad-b" data-a="p-altin">Altınını ayarla</button><button class="ad-b" data-a="p-sev">Seviyesini ayarla</button><button class="ad-b red${armed('wipe') ? ' arm' : ''}" data-a="wipe">${armed('wipe') ? 'Emin misin? HER ŞEY SİLİNİR' : 'Tüm bilgilerini sil'}</button></div></div>`;
@@ -119,6 +129,22 @@ ${sel.peer ? `<button class="ad-b" data-a="tp-to">Yanına git</button><button cl
 <input class="ad-in" data-f="miktar" inputmode="numeric" placeholder="Özel miktar (eksi yazarsan siler)"><button class="ad-b grn" data-a="sm-x">₺ ekle / sil</button>
 <div class="ad-h" style="margin-top:8px">Altın simit</div><div class="ad-tabs"><button class="ad-b grn" data-a="sg" data-n="100">+100</button><button class="ad-b grn" data-a="sg" data-n="10000">+10K</button><button class="ad-b red" data-a="sg" data-n="-100">-100</button></div>
 <div class="ad-h" style="margin-top:8px">Seviye</div><input class="ad-in" data-f="seviye" inputmode="numeric" placeholder="Seviye (1-99)"><button class="ad-b" data-a="lvl">Seviyeyi ayarla</button>`;
+    if (tab === 'para') return `<div class="ad-h">Herkese para <small>(oyunda olan da olmayan da)</small></div>
+<div class="ad-tabs">${[10000, 100000, 1000000].map(n => `<button class="ad-b" data-a="hpSec" data-n="${n}">${n.toLocaleString('tr')} ₺</button>`).join('')}</div>
+<input class="ad-in" data-f="hpara" inputmode="numeric" placeholder="Miktar (₺)">
+<div class="ad-tabs"><button class="ad-b grn${armed('hp') ? ' arm' : ''}" data-a="hp">${armed('hp') ? 'Emin misin? Herkese gidecek' : '💸 Herkesin cebine ekle'}</button><button class="ad-b${armed('ha') ? ' arm' : ''}" data-a="ha">${armed('ha') ? 'Emin misin?' : '🥨 Herkese altın simit ekle'}</button></div>
+<small>Oyundakiler hemen alır. Çevrimdışı olanlar oyuna ilk girişinde bir kez alır; sonradan açılan yeni hesaplar almaz.</small>
+<div class="ad-h" style="margin-top:10px">Tek oyuncu</div><input class="ad-in" data-f="ara" placeholder="Kullanıcı adı ara (çevrimdışı da bulur)"><button class="ad-b" data-a="ara">Ara</button>
+<div style="margin-top:6px">${(found.length ? found : d.peers().map(p => ({ id: p.uid, ad: names.get(p.uid) || p.hn || p.ad }))).map(f => rowOf(f.id, f.ad, d.peers().some(p => p.uid === f.id) ? 'oyunda' : '')).join('')}</div>` + selBlock();
+    if (tab === 'olay') {
+      const kime = (k: typeof olayKime, l: string) => `<button class="ad-b${olayKime === k ? ' cur' : ''}" data-a="olayKime" data-n="${k}">${l}</button>`;
+      const grup = (g: string, baslik: string) => `<div class="ad-h" style="margin-top:8px">${baslik}</div><div class="ad-tabs">${ADMIN_OLAYLAR.filter(o => o.grup === g).map(o => `<button class="ad-b" data-a="olayBas" data-n="${esc(o.id)}">${o.ikon} ${esc(o.ad)}</button>`).join('')}</div>`;
+      return `<div class="ad-h">Kime</div><div class="ad-tabs">${kime('ben', '🙋 Sadece ben')}${kime('herkes', '👥 Oyundaki herkes')}${kime('sec', '🎯 Seçili oyuncu')}</div>
+${olayKime === 'sec' ? (sel ? `<small>Seçili: <b>${esc(sel.ad)}</b></small>` : '<small>Önce 👥 Oyuncular ya da 🔎 Ara sekmesinden birini seç.</small>') : ''}
+<div class="ad-h" style="margin-top:8px">Ne zaman</div><div class="ad-tabs">${[[0, 'Şimdi'], [1, '1 dk sonra'], [5, '5 dk sonra'], [15, '15 dk sonra']].map(([n, l]) => `<button class="ad-b${olayDk === n ? ' cur' : ''}" data-a="olayDk" data-n="${n}">${l}</button>`).join('')}</div>
+${grup('sim', 'İskele olayları')}${grup('an', 'Canlı anlar')}${grup('hava', 'Hava (3 saat sürer)')}
+<small>Herkese giden olay oyunculara duyuruyla başlar. Eski sürümdeki oyuncu sadece duyuruyu görür.</small>`;
+    }
     if (tab === 'arac') return `<div class="ad-h">Işınlan</div><div class="ad-tabs">${REGIONS.filter(r => !r.island).map(r => `<button class="ad-b" data-a="git" data-n="${r.stop.x}" data-z="${r.stop.z}">${esc(r.short)}</button>`).join('')}</div>
 <div class="ad-tabs">${([['🏪 Büfe', 0, -2], ['🍽 Salon', -17.5, -8.8], ['🌉 Üst geçit', 24, 7.6], ['☕ Meydan Kafe', -11.8, 37.9], ['⚓ Sahil Kafe', -11.8, 51.5], ['⚽ Halı saha', -25.2, 45], ['🏦 Banka', 11.7, 42], ['🛍 AVM', 20.15, 45.5], ['Ⓜ Metro', 8.5, 58], ['🏥 Hastane', 46.95, 47.5], ['🏫 Okul', 45, 46.5]] as [string, number, number][]).map(([l, x, z]) => `<button class="ad-b" data-a="git" data-n="${x}" data-z="${z}">${l}</button>`).join('')}</div>
 <div class="ad-h" style="margin-top:8px">Kendi oyunun (sadece sende değişir)</div><div class="ad-tabs">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button class="ad-b" data-a="stage" data-n="${n}">Aşama ${n}</button>`).join('')}<button class="ad-b grn" data-a="hepsiniAc">Bütün kareleri aç</button><button class="ad-b" data-a="yildiz">5 yıldız</button><button class="ad-b" data-a="gunbitir">Günü bitir</button><button class="ad-b" data-a="hepsiLvl">Seviye 99</button></div>
@@ -167,7 +193,7 @@ ${sel.peer ? `<button class="ad-b" data-a="tp-to">Yanına git</button><button cl
     const keep: Record<string, string> = {}; panel.querySelectorAll<HTMLInputElement>('input[data-f]').forEach(i => { keep[i.dataset.f!] = i.value; });
     const act = document.activeElement as HTMLInputElement | null, focus = act?.dataset?.f;
     const T = (k: typeof tab, l: string) => `<button class="ad-t${tab === k ? ' on' : ''}" data-tab="${k}">${l}</button>`;
-    panel.innerHTML = `<div class="ad-top"><button class="ad-b ad-x" data-a="kapat" title="Kapat (Esc)">✕</button><div class="ad-h">🛠 Yönetici</div><div class="ad-tabs">${T('oy', '👥 Oyuncular')}${T('ara', '🔎 Ara')}${T('isl', '🏪 İşletme')}${T('ben', '💰 Ben')}${T('arac', '🧰 Araçlar')}${T('dunya', '🌍 Dünya')}${T('duyuru', '📢 Duyuru')}${T('liste', '⛔ Ban/Sus')}${T('log', '📜 Log')}</div></div>${body()}<div class="ad-msg">${esc(msg)}</div>`;
+    panel.innerHTML = `<div class="ad-top"><button class="ad-b ad-x" data-a="kapat" title="Kapat (Esc)">✕</button><div class="ad-h">🛠 Yönetici</div><div class="ad-tabs">${T('oy', '👥 Oyuncular')}${T('ara', '🔎 Ara')}${T('isl', '🏪 İşletme')}${T('ben', '💰 Ben')}${T('para', '💸 Para')}${T('olay', '🎉 Olaylar')}${T('arac', '🧰 Araçlar')}${T('dunya', '🌍 Dünya')}${T('duyuru', '📢 Duyuru')}${T('liste', '⛔ Ban/Sus')}${T('log', '📜 Log')}</div></div>${body()}<div class="ad-msg">${esc(msg)}</div>`;
     panel.querySelectorAll<HTMLInputElement>('input[data-f]').forEach(i => { if (keep[i.dataset.f!] !== undefined) i.value = keep[i.dataset.f!]; });
     if (focus) { const i = panel.querySelector<HTMLInputElement>(`input[data-f="${focus}"]`); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
   }
@@ -195,6 +221,23 @@ ${sel.peer ? `<button class="ad-b" data-a="tp-to">Yanına git</button><button cl
     if (a === 'logAc') { logId = Number(el.dataset.n) || 0; paint(); return; }
     if (a === 'logGeri') { logId = 0; paint(); return; }
     if (a === 'ara') { void oyuncuAra(val('ara')).then(r => { found = r; say(r.length ? '' : 'Bulunamadı.'); }); return; }
+    if (a === 'hpSec') { const i = panel!.querySelector<HTMLInputElement>('input[data-f="hpara"]'); if (i) i.value = el.dataset.n || ''; return; }
+    if (a === 'hp' || a === 'ha') {
+      const n = Math.floor(Number(val('hpara'))); if (!Number.isFinite(n) || n <= 0 || n > 1e12) { say('⚠ Geçerli bir miktar yaz.'); return; }
+      if (!armed(a)) { arm = a; paint(); setTimeout(() => { if (arm === a) { arm = ''; paint(); } }, 3500); return; }
+      arm = ''; void run(() => kaliciGonder(null, a === 'hp' ? 'para' : 'altin', n), a === 'hp' ? 'Herkese ' + n.toLocaleString('tr') + ' ₺ gitti (çevrimdışılar girince alacak).' : 'Herkese ' + n + ' altın simit gitti.'); return;
+    }
+    if (a === 'olayKime') { olayKime = el.dataset.n as typeof olayKime; paint(); return; }
+    if (a === 'olayDk') { olayDk = Number(el.dataset.n) || 0; paint(); return; }
+    if (a === 'olayBas') {
+      const o = adminOlayBul(el.dataset.n || ''); if (!o) return;
+      const ne = olayDk ? olayDk + ' dk sonra' : 'şimdi';
+      if (olayKime === 'ben') { if (olayDk) setTimeout(() => olayBaslat(o.id, o.duyuru), olayDk * 60000); else olayBaslat(o.id, o.duyuru); say('✓ ' + o.ad + ': ' + ne + ' (sadece sende).'); return; }
+      if (olayKime === 'sec' && !sel) { say('⚠ Önce bir oyuncu seç.'); return; }
+      const hedef = olayKime === 'sec' ? sel!.id : null;
+      if (!hedef) { if (olayDk) setTimeout(() => olayBaslat(o.id, o.duyuru), olayDk * 60000); else olayBaslat(o.id, o.duyuru); }   // kendi "herkese" komutu yöneticiye dönmez
+      void run(() => olayGonder(hedef, o.id, o.ikon + ' ' + o.duyuru, olayDk * 60), o.ad + ': ' + ne + (hedef ? ' (' + sel!.ad + ')' : ' (herkes)') + '.'); return;
+    }
     if (a === 'sm') { d.addMoney(Number(el.dataset.n)); say('✓ Para değişti.'); return; }
     if (a === 'set-para' || a === 'set-altin') { const n = Math.floor(Number(val('tam'))); if (!Number.isFinite(n) || n < 0 || n > 1e15) { say('⚠ Geçerli bir değer yaz.'); return; } if (a === 'set-para') d.setMoney(n); else d.setGold(n); say('✓ Ayarlandı.'); return; }
     if (a === 'resetMe') { if (!armed('resetMe')) { arm = 'resetMe'; paint(); setTimeout(() => { if (arm === 'resetMe') { arm = ''; paint(); } }, 3500); return; } arm = ''; d.resetMe(); return; }
@@ -230,11 +273,12 @@ ${sel.peer ? `<button class="ad-b" data-a="tp-to">Yanına git</button><button cl
     const t = sel;
     if (a === 'tp-to' && t.peer) { d.teleport(t.peer.x, t.peer.z); say('✓ Yanındasın.'); return; }
     if (a === 'tp-me') { const p = d.myPos(); void run(() => komutGonder(t.id, 'isinla', { x: p.x + 1.5, z: p.z }), 'Yanına çekildi.'); return; }
-    if (a === 'm1' || a === 'm2') { void run(() => komutGonder(t.id, 'para', { n: a === 'm1' ? 10000 : 100000 }), 'Para yollandı.'); return; }
+    if (a === 'm1' || a === 'm2') { void run(() => kaliciGonder(t.id, 'para', a === 'm1' ? 10000 : 100000), 'Para yollandı.'); return; }
+    if (a === 'k-ekle' || a === 'k-azalt' || a === 'k-altin') { const n = Math.floor(Number(val('kmik'))); if (!Number.isFinite(n) || n <= 0 || n > 1e12) { say('⚠ Geçerli bir miktar yaz.'); return; } void run(() => kaliciGonder(t.id, a === 'k-altin' ? 'altin' : 'para', a === 'k-azalt' ? -n : n), t.ad + (a === 'k-azalt' ? ': ' + n.toLocaleString('tr') + ' ₺ azaltıldı.' : a === 'k-altin' ? ': +' + n + ' altın simit.' : ': +' + n.toLocaleString('tr') + ' ₺.') + (t.peer ? '' : ' Girince uygulanacak.')); return; }
     if (a === 'p-para' || a === 'p-altin' || a === 'p-sev') { const n = Math.floor(Number(val('deger'))); if (!Number.isFinite(n) || n < 0 || n > 1e12) { say('⚠ Geçerli bir değer yaz.'); return; } void run(() => komutGonder(t.id, 'ayarla', { what: a === 'p-para' ? 'para' : a === 'p-altin' ? 'altin' : 'seviye', n }), 'Değer ayarlandı.'); return; }
-    if (a === 'mm') { void run(() => komutGonder(t.id, 'para', { n: -10000 }), 'Para silindi.'); return; }
-    if (a === 'gm') { void run(() => komutGonder(t.id, 'altin', { n: -50 }), 'Altın silindi.'); return; }
-    if (a === 'g1') { void run(() => komutGonder(t.id, 'altin', { n: 50 }), 'Altın yollandı.'); return; }
+    if (a === 'mm') { void run(() => kaliciGonder(t.id, 'para', -10000), 'Para silindi.'); return; }
+    if (a === 'gm') { void run(() => kaliciGonder(t.id, 'altin', -50), 'Altın silindi.'); return; }
+    if (a === 'g1') { void run(() => kaliciGonder(t.id, 'altin', 50), 'Altın yollandı.'); return; }
     // destructive: first tap arms the button, the second does it
     if (!armed(a)) { arm = a; paint(); setTimeout(() => { if (arm === a) { arm = ''; paint(); } }, 3500); return; }
     arm = '';
@@ -244,8 +288,23 @@ ${sel.peer ? `<button class="ad-b" data-a="tp-to">Yanına git</button><button cl
     if (a === 'mute') void run(() => sustur(t.id, 30), 'Susturuldu.');
   }
 
+  /** olayı bu oyunda başlat + duyuru */
+  function olayBaslat(id: string, duyuru: string) { if (d.olay?.(id)) d.toast('🎉 ' + duyuru); }
   function uygula(k: Komut) {
     const v = k.veri || {}, n = Math.max(-1e9, Math.min(1e9, Number(v.n) || 0));
+    const kal = kaliciMiktar(k);
+    if (kal) {
+      if (k.tur === 'para') { d.addMoney(kal); d.toast('💰 Yönetici ' + (kal > 0 ? 'sana ' + kal.toLocaleString('tr') + ' ₺ hediye etti.' : 'cebinden ' + (-kal).toLocaleString('tr') + ' ₺ aldı.')); }
+      else { d.addGold(kal); d.toast('🥨 Yönetici ' + (kal > 0 ? 'sana ' + kal + ' altın simit hediye etti.' : (-kal) + ' altın simidini aldı.')); }
+      try { d.sfx?.(kal > 0 ? 'coin' : 'pop'); } catch { /* */ }
+      return;
+    }
+    if (k.tur === 'mesaj' && typeof v.olay === 'string') {
+      const o = adminOlayBul(v.olay); if (!o) return;
+      const t0 = k.zaman ? Date.parse(k.zaman) : NaN, bekle = Math.max(0, (Number.isFinite(t0) ? t0 : Date.now()) + (Number(v.gecikme) || 0) * 1000 - Date.now());
+      if (bekle > 0) setTimeout(() => olayBaslat(o.id, o.duyuru), bekle); else olayBaslat(o.id, o.duyuru);
+      return;
+    }
     if (k.tur === 'kick') { d.toast('🚪 ' + String(v.neden || 'Oyundan atıldın.')); setTimeout(() => { void cikisYap().finally(() => location.reload()); }, 1800); }
     else if (k.tur === 'isinla') { const x = Number(v.x), z = Number(v.z); if (Number.isFinite(x) && Number.isFinite(z)) { d.teleport(x, z); d.toast('✨ Yönetici seni ışınladı.'); } }
     else if (k.tur === 'para' && n) { d.addMoney(n); d.toast('💰 Yönetici ' + (n > 0 ? 'sana ' + Math.round(n).toLocaleString('tr') + ' ₺ yolladı.' : Math.round(-n).toLocaleString('tr') + ' ₺ sildi.')); }
@@ -260,7 +319,7 @@ ${sel.peer ? `<button class="ad-b" data-a="tp-to">Yanına git</button><button cl
       if (!hesap() && !adminMi()) return;
       ensureUi();
       if ((susT -= dt) <= 0) { susT = 20; void susturmalariYenile(); }
-      if ((pollT -= dt) <= 0) { pollT = 4; void komutlariCek().then(ks => ks.forEach(uygula)); }
+      if ((pollT -= dt) <= 0) { pollT = 4; void komutlariCek(d.kalici).then(ks => ks.forEach(uygula)); }
       if (panel?.classList.contains('on')) {
         if ((namesT -= dt) <= 0) { namesT = 6; const ids = d.peers().map(p => p.uid).filter(Boolean); void adlar(ids).then(m => { names = m; paint(); }); }
         if (tab === 'log' && (logT -= dt) <= 0) { logT = 20; void logOku().then(l => { logs = l; if (tab === 'log') { msg = ''; paint(); } }); }

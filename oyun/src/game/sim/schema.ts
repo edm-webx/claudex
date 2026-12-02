@@ -57,6 +57,8 @@ export interface GameState {
   tut: Record<string, number>; settings: SettingsSave;
   pile: number; floor: number; owedBack: number;
   siftahDate: string; lastSeen: number; rate: number;
+  /** net/admin-komut.ts: işlenen son kalıcı yönetici hediyesi (admin_komut id). -1 = yeni karakter, eski kayıtta 0 */
+  adminSon?: number;
   /** RNG akışlarının sfc32 durumu (kayıt anında yazılır, yüklemede geri konur; eski kayıtlarda yok). */
   rngState?: Record<string, [number, number, number, number]>;
   week: { earned: number; customers: number }; today: TodaySave | null;
@@ -98,7 +100,7 @@ export function defaultState(seed = 1): GameState {
     orders: null, regulars: {}, vipLast: 0,
     tut: {}, settings: defaultSettings(),
     pile: 0, floor: 0, owedBack: 0,
-    siftahDate: '', lastSeen: 0, rate: 0,
+    siftahDate: '', lastSeen: 0, rate: 0, adminSon: -1,
     week: { earned: 0, customers: 0 }, today: newToday(),
     kapkacDay: 0, karamelDay: 0, teamDay: 0, teamWin: false, tanidikDay: 0,
     player: { zone: 'iskele', x: 0, z: 0, rot: 0 },

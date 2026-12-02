@@ -628,6 +628,16 @@ export async function boot(canvas: HTMLCanvasElement | null): Promise<void> {
   const egitici: EgiticiView | null = panels ? make('egitici', () => createEgitici({ root: U.root, rules: () => sim.rules, project,
     mesgul: () => !!acilis?.kamera(), digerOyuncu: () => (online ? online.peers().length : 0), panelKapat: () => command({ kind: 'closePanel' } as never),
     sfx: id => { try { audio?.sfx(id); } catch { /* */ } }, toast: t => U.toast(t, 'info') })) : null;
+  // 2026-12-02 yönetici olayları (content/admin-olay.ts): oyunda zaten olan olayları başlatır
+  const adminOlay = (id: string): boolean => {
+    if (id.startsWith('hava:')) {
+      const k = id.slice(5), h = (sim.state.zones as Record<string, { segs?: unknown[]; wDay?: number }>).hava; if (!h) return false;
+      const hr = sim.clock.hour; h.segs = k === 'acik' ? [] : [{ k, a: hr, b: hr + 3 }]; h.wDay = sim.state.day; return true;
+    }
+    if (id === 'gull' || id === 'vip' || id === 'sleep' || id === 'ferry') { command({ kind: 'force', what: id, value: 1 } as never); return true; }
+    if (moments && ['simit', 'ball', 'rainbow', 'blackout', 'gullSteal'].includes(id)) { moments.force(id as never); return true; }
+    return false;
+  };
   const adminPanel = playMode && uiReal && online ? make('adminPanel', () => createAdminPanel({ root: U.root, peers: () => online.peers(), toast: t => U.toast(t, 'info'), sfx: id => { try { audio?.sfx(id); } catch { /* */ } },
     teleport: (x, z, kat?: number) => { sim.command({ kind: 'teleport', x, z, kat }); camHold = null; cam.snap(walk.pos); }, myPos: () => ({ x: walk.pos.x, z: walk.pos.z }),
     addMoney: n => { sim.state.money = Math.max(0, sim.state.money + n); }, addGold: n => { sim.state.gold = Math.max(0, (sim.state.gold || 0) + n); },
@@ -636,6 +646,8 @@ export async function boot(canvas: HTMLCanvasElement | null): Promise<void> {
     command: c => command(c as never), setLevel: n => { sim.state.level = n; }, allPadKeys: () => PAD_KEYS.filter(k => k !== 'tadilat'),
     isletme: () => { const S = sim.state, z = S.zones as { arsa?: { plots?: Record<string, { lv: number; isci?: number; tadilat?: { to: number; left: number } }>; takim?: { ad: string } | null } }, t = S.tadilat as unknown as { to: number; left: number } | null; return { stage: S.stage, tadilat: t ? { to: t.to, left: t.left } : null, money: S.money, gold: S.gold || 0, level: S.level, stars: S.stars, kafeler: ARSALAR.filter(a => a.sabit).map(a => ({ id: a.id, ad: a.ad || a.id, lv: z.arsa?.plots?.[a.id]?.lv || 0, isci: z.arsa?.plots?.[a.id]?.isci || 0, asama: ISLETME[ARSA_ISLETME[a.id]].asama[(z.arsa?.plots?.[a.id]?.lv || 1) - 1] || '', tadilat: z.arsa?.plots?.[a.id]?.tadilat ? Math.ceil(z.arsa.plots[a.id].tadilat!.left) : 0 })), takim: z.arsa?.takim?.ad ?? null, mevsim: mevsimZorla() }; },
     setMevsim: k => mevsimZorla(k),
+    olay: id => adminOlay(id),
+    kalici: { get: () => (guestWorld ? null : (sim.state as { adminSon?: number }).adminSon ?? 0), set: n => { if (!guestWorld) (sim.state as { adminSon?: number }).adminSon = n; } },   // misafirken bekler (net/misafir.ts kuralı)
     setMuted: m => { sim.state.settings.muted = m; if (audio) for (const b of Object.values(audio.buses)) (b as { muted: boolean }).muted = m; } })) : null;
   // J2: back to the slot screen (save first, then sign out and reload: the login screen opens again)
   window.addEventListener('martikoy:karakter', () => { void (async () => { try { if (hesap() && saveOn()) { const code = await save.exportCode(); await bulutYaz(code, sim.state.playT || 0, esnafimSave(sim.state), sim.state.level || 1); } await cikisYap(); } catch (e) { console.warn('[karakter] çıkış/bulut yazımı başarısız', e); } finally { location.reload(); } })(); });

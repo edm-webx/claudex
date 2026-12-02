@@ -5,8 +5,9 @@
  */
 import { supa, hesap } from './supa';
 import { yayinMi } from '../../engine/platform';
+import { komutSec, KALICI_SINIR } from './admin-komut';
 
-export interface Komut { id: number; olusturan?: string | null; hedef: string | null; tur: 'kick' | 'isinla' | 'para' | 'altin' | 'mesaj' | 'ayarla' | 'sifirla'; veri: Record<string, unknown> }
+export interface Komut { id: number; olusturan?: string | null; zaman?: string; hedef: string | null; tur: 'kick' | 'isinla' | 'para' | 'altin' | 'mesaj' | 'ayarla' | 'sifirla'; veri: Record<string, unknown> }
 export interface Satir { id: string; ad: string; bitis: string | null; neden?: string }
 
 let admin = false;
@@ -104,16 +105,30 @@ export async function adlar(ids: string[]): Promise<Map<string, string>> {
 }
 
 // ---- command polling (for the target's client) ----
-let lastId = -1;   // first poll only learns the newest id so old commands never replay
-export async function komutlariCek(): Promise<Komut[]> {
+let lastId = -1;   // first poll only learns the newest id so old (normal) commands never replay
+/** karakter kaydındaki kalıcı hediye işareti (net/admin-komut.ts). get null = şimdi işleme (misafirken). */
+export interface KaliciIsaret { get(): number | null; set(n: number): void }
+export async function komutlariCek(wm?: KaliciIsaret): Promise<Komut[]> {
   const c = supa(), h = hesap(); if (!c || !h) return [];
   try {
-    if (lastId < 0) { const m = await c.from('admin_komut').select('id').order('id', { ascending: false }).limit(1); lastId = m.error ? -1 : Number(m.data?.[0]?.id) || 0; return []; }
-    const r = await c.from('admin_komut').select('id,hedef,tur,veri,olusturan').gt('id', lastId).order('id').limit(20);
-    const out: Komut[] = [];
-    for (const k of (r.data || []) as Komut[]) { lastId = Math.max(lastId, k.id); if (k.hedef === h.id || (k.hedef === null && k.tur !== 'kick' && k.olusturan !== h.id)) out.push(k); }
-    return out;
+    if (lastId < 0) { const m = await c.from('admin_komut').select('id').order('id', { ascending: false }).limit(1); if (m.error) return []; lastId = Number(m.data?.[0]?.id) || 0; }
+    if (wm?.get() === -1) wm.set(lastId);   // yeni karakter: kayıt açılmadan önceki hediyeleri almaz
+    const w = wm?.get() ?? null, from = w !== null && w >= 0 ? Math.min(lastId, w) : lastId;
+    const r = await c.from('admin_komut').select('id,hedef,tur,veri,olusturan,zaman').gt('id', from).order('id').limit(50);
+    if (r.error) return [];
+    const s = komutSec((r.data || []) as Komut[], h.id, lastId, w);
+    lastId = s.lastId; if (wm && s.wm !== null && s.wm !== w) wm.set(s.wm);
+    return s.apply;
   } catch { return []; }
+}
+/** kalıcı para / altın: oyundaki de çevrimdışı olan da (girince) bir kez alır. hedef null = herkes. Eski sürüm istemci n = 0 görür. */
+export async function kaliciGonder(hedef: string | null, tur: 'para' | 'altin', n: number): Promise<string | null> {
+  n = Math.trunc(n); if (!Number.isFinite(n) || !n || Math.abs(n) > KALICI_SINIR) return 'Geçerli bir miktar yaz.';
+  return komutGonder(hedef, tur, { n: 0, kalici: n });
+}
+/** olay: herkese / tek oyuncuya. Eski sürüm sadece duyuruyu görür. gecikme saniye (sunucu zamanından). */
+export async function olayGonder(hedef: string | null, olay: string, text: string, gecikme: number): Promise<string | null> {
+  return komutGonder(hedef, 'mesaj', { text: text.slice(0, 100), olay, gecikme: Math.max(0, Math.min(86400, Math.round(gecikme))) });
 }
 
 /** wipe a player's cloud save + profile look (admin only); an online target also gets a 'sifirla' command and resets itself */
