@@ -1,0 +1,19 @@
+# Bulgular
+- [D] Restoran 9-10 şov ızgarası bacası (y 3.7-8.4) çatısız salonda havada 5 m bakır boru → baca cati-R'ye taşındı (bufe-buyume.ts).
+- [D] Stadyum park arabaları kutu çizim → KayKit kk-* GLB (stadyum/index.ts).
+- [D] Gece aşama 10 restoran çatısı düz siyah: BAKIR '#2c5a55' çok koyu → '#3f7d74' (gündüz de daha okunur).
+- [?] Mahalle araçları kutu görünüyor: GLB async yükleniyor; sonda noloop olduğu için ilk karede kutu. Gerçek oyunda yükleniyor mu doğrula (c01).
+- [?] carsiDogu x48-50 z31: siyah dev kütle + koyu kırmızı kutu, kimlik sorgusu c03.
+- [i] Büfe aşama 10 güvenlikçi siyah üniformalı (siyah kümeler = güvenlik + gölgeler), hata değil.
+- [D!] RELEASE BLOKER: zemin-detay shader'ında `float patch` (GLSL ES 3.00 ayrılmış sözcük, 1f4440f) → otomatik çim/cicek malzemeli tüm atlas zeminleri ve prefablar (orman zemini/patika/masa, iskele pergola/bank/arabası vb.) hiç çizilmiyordu. 'yama' + tests/unit/glsl-ayrilmis.test.ts. Commit aa40782.
+- [D] Düzeltme sonrası çiçek benekleri futbol sahası/halı saha kafeslerinde ve çayırda çok yoğundu: stadyum kompleksi kutusu dışlandı, yoğunluk %1.5..16.5.
+- [D] carsiDogu "siyah kütle" = Kenney çam ağacı (dogal/tree_pineTallB_detailed): GLB metallic=1, 'skip' ortamla simsiyah. loadGlb: glossy olmayanlarda metallic 0.
+- [D] Hastane çatısı: rastgele klima helipad H işaretinin üstüne düşüyordu → helipad çevresinden kaydırılır (karsi-bina.ts).
+- [D] Sipariş fişleri (f2-slip) her %5 ilerlemede innerHTML yenileniyor ve kayma animasyonu baştan oynuyordu → fişler sürekli yarı saydam, sağa kaymış, "Masa 11" kesik. Animasyon yalnız yeni fişe (faz2-hud.ts).
+- [i] Yağmurda güneş gölgeleri keskin kalıyor (hava-look dark tavanı 0.45, kullanıcı 11-25'te kararmayı istemedi) → dokunulmadı.
+- [i] Sis yakın kamerada hafif; kar/yağmur parçacık + şemsiye çalışıyor.
+- [D!] RELEASE BLOKER 2: diyar dönüşü (stadyum/orman/mahalle → iskele/karşı) iskele zone'unun tüm prefabları (kaldırım, meydan, çim zemin, halı saha, bank) kayboluyordu, gökyüzü görünüyordu, kalıcı. engine/zones trimCache, kuyrukta attach işi bekleyen (building) bölgenin önbelleğini kırpıp örnekleri siliyordu, sonra boş kök takılıyordu. building kırpılmaz + zones.test.ts regresyon testi. Commit fbd3d76.
+- [D] Kenney ağaç yaprakları metallic 0 sonrası turkuaz → yeşile çekildi (glb.ts LEAF).
+- [i] Mahalle arabaları GLB (KayKit) yükleniyor; sondanın ilk karesinde yedek kutu görünüyordu, hata değil.
+- [i] Hastane ambulans park zemini artık koyu parke; "su gibi" görünüm yok (eskiden prefab kaybı + shader hatası olabilir).
+- [i] carsiDogu kırmızı kutu = kafe/kiosk arka gövdesi, ağaç artık yeşil.

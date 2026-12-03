@@ -1,0 +1,23 @@
+// Oyun içi kalabalık karesi (vatandaş çeşitliliği önce/sonra): DIST=dist node tools/vatandas-oyun-shot.mjs <out.png> [zoomRaw]
+import { createServer } from 'node:http'; import { readFileSync, existsSync, statSync } from 'node:fs'; import { join, resolve } from 'node:path'; import { createRequire } from 'node:module';
+import { kulisKapat } from '../tests/browser/kulis-kapat.mjs';
+const require = createRequire(import.meta.url); const { chromium } = require('playwright'); const DIST = resolve(process.env.DIST || 'dist');
+const TYPES = { png: 'image/png', jpg: 'image/jpeg', glb: 'model/gltf-binary', webp: 'image/webp', json: 'application/json', ktx2: 'image/ktx2', wasm: 'application/wasm', css: 'text/css' };
+const srv = createServer((req, res) => { const p = decodeURIComponent(new URL(req.url, 'http://x').pathname); const f = join(DIST, p === '/' ? 'index.html' : p); if (!existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': p === '/' ? 'text/html' : TYPES[f.split('.').pop()] || 'text/javascript' }); res.end(p === '/' ? '<!doctype html><html><head><meta charset="utf-8"></head><body>' + readFileSync(f, 'utf8') + '</body></html>' : readFileSync(f)); });
+await new Promise(r => srv.listen(0, '127.0.0.1', r));
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const p = await (await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 })).newPage();
+p.on('pageerror', e => console.log('ERR', e.message));
+await p.goto(`http://127.0.0.1:${srv.address().port}/?fresh=1&noloop&tier=dengeli&seed=3&stage=${process.env.STAGE || 6}&saat=12`);
+await p.waitForFunction(() => window.__marti?.ready?.(), null, { timeout: 180000 });
+await p.evaluate(() => window.__marti.play('sabri')); await p.evaluate(() => window.__marti.renderFrames(2, 0.1));
+await kulisKapat(p, 'Olcum');
+await p.evaluate(() => { const M = window.__marti; M.setTime(12); M.step(2); M.simCmd('money', 2e6); M.simCmd('level', 12);
+  M.command({ kind: 'esnafim', op: 'done' }); M.step(1); M.skipCeremony?.(); M.collectWelcome?.(); M.closeJobBoard?.(); M.closePanel?.();
+  for (let i = 0; i < 90; i++) M.step(1); });
+await p.addStyleTag({ content: '#sbui{visibility:hidden!important}' });
+const zr = process.argv[3] != null ? +process.argv[3] : null;
+const info = await p.evaluate((zr) => { const M = window.__marti; if (zr != null) M.camera({ zoomRaw: zr }); for (let k = 0; k < 12; k++) { M.step(0.1); M.renderFrames(2, 0.1); } return M.perf ? null : null; }, zr);
+await p.waitForTimeout(300); await p.screenshot({ path: process.argv[2], timeout: 300000 });
+console.log('ok', process.argv[2]);
+await b.close(); srv.close(); process.exit(0);
